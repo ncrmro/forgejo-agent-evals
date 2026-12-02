@@ -1,38 +1,32 @@
-# Foundry eval template
+# Forgejo Actions agent experiments
 
-A pnpm starter using the standard @vercel/agent-eval fixture, experiment, validation and playground interfaces. This is the first public-template candidate; it has not been published.
-
-## Run
-
-Requires Node 22+, pnpm and a supported sandbox backend. Configure the agent credentials in `.env` (see `.env.example`). Codex uses OPENAI_API_KEY; the Pi experiment uses Vercel AI Gateway. Sandbox credentials/runtime access are separate prerequisites. No secrets or experiment results are committed.
+A small pnpm project for developing three Actions tasks: triage an issue, implement an issue, and review a PR. Pi runs inside Forgejo Actions; agent-eval owns experiment discovery, run results and the playground. An existing Forgejo instance, organization, Actions runner and model endpoint are required.
 
 ```sh
-corepack pnpm install --frozen-lockfile
-corepack pnpm eval:dry
-corepack pnpm eval run setup-codex --ack-failures
-corepack pnpm playground
+pnpm install --frozen-lockfile
+cp .env.example .env
+# Fill in your Forgejo and provider settings.
+pnpm exec playwright install chromium
+pnpm eval:dry
+pnpm eval run openai-off --ack-failures
+pnpm playground
 ```
 
-Run `pnpm eval run setup-pi --ack-failures` to compare the same task through built-in Pi. Model selection currently uses each runner's default; pin explicit supported models before publishing a benchmark. Inspect run provenance before interpreting comparisons.
+Use `pnpm eval run spark-off openai-off --ack-failures` for a comparison. Each named experiment runs the same four fixtures. Keep failed runs. Run IDs, duration, model, requested thinking setting, assertions and native repository links are returned through agent-eval. Full Pi text/tool logs remain in Actions. Public evidence is native Markdown issues, PRs and reviews; no separate JSON evidence attachments are published.
 
-The playground reads framework-generated results. Dry-run discovery does not produce measured results. No fabricated runs are provided. Framework result JSON is private evaluation bookkeeping; native Forgejo issues, PRs, reviews and releases remain the public evidence for integration scenarios.
-
-## Initial experiment
-
-`evals/setup-conventions` provides PROMPT.md, EVAL.ts, package.json and seeded files. Named Vitest assertions check individual issue templates, ownership, instructions, preserved PR guidance and unchanged application content. The setup prompt forbids broad source inspection. This first grader checks output preservation; transcript-level enforcement of the read boundary remains to be added. The ownership check uses JavaScript-compatible patterns as a preliminary check; live Forgejo team routing belongs in integration acceptance.
-
-## Next scenarios
-
-| Fixture | What the agent does | What grading checks |
+| Fixture | Action | Current acceptance |
 | --- | --- | --- |
-| setup-conventions (included) | Install contribution conventions | Native template structure, preservation, team ownership |
-| pr-review (planned) | Review a seeded diff | Expected defects and locations, clean cases, reviewed revision |
-| release-review (planned) | Review an explicit release range | In-range findings, pinned advisories, release disposition |
-| issue-implementation (planned) | Implement an issue | Requirements, checks, independent review, happy-path UI |
-| release-repair-loop (planned integration) | Repair actionable issues and publish after merge | Native records, exact revision gates, media, termination |
+| triage-bug | Read a negative-order-total issue, classify and explain next steps | Native bug classification; no implementation PR |
+| implement-validation | Implement positive-integer validation and open a PR | Linked PR, Goal/Changes/Demo sections, Playwright positive/invalid quantity behavior |
+| review-defect | Review a real PR removing validation | Changes requested on the exact PR revision |
+| review-clean | Review a harmless label addition | Approval on the exact PR revision |
 
-Use experiments for controlled comparisons: agent/model/prompt treatment and repetitions. Use fixture names for tasks. Keep deterministic gates in EVAL.ts. Add focused LLM judge criteria only for semantic qualities; pin an independent judge model when comparing agents. The upstream judge defaults to the agent/model under test, so it is not independent by default. Validate judge support against the installed package before adding judge experiments.
+Experiments: `spark-off`, `spark-thinking`, `openai-off`, `openai-thinking`, `openai-alt-off`, `openai-alt-thinking`. Set model IDs explicitly in .env; no guessed provider model names. Thinking requests Pi's `off` or `medium` level. Thinking runs fail preflight unless the provider is explicitly marked reasoning-capable. Actual endpoint support and wire-level behavior must be verified before claiming a thinking-on/off benchmark; some local endpoints use template settings instead of reasoning_effort. Model quality has not yet been measured in this template.
 
-The existing custom Forgejo adapter remains useful for full-system integration, but is not required for this starter. Port its native-record checks into separately reported assertions; preserve links to the original records. Do not let a successful workflow alone stand in for review quality.
+Edit runtime/task.mjs to change publication behavior, runtime/pi-agent.mjs to change agent tools/instructions, and evals/* for controlled task inputs. The adapter seeds a fresh private repository per run, installs a small workflow, dispatches it, polls completion and reads native records. Repositories are retained for debugging. The template intentionally has no setup installer, release pipeline, RustFS provisioning or broad application scaffold.
+
+This first integration uses validation:none because the custom adapter observes remote Forgejo records; it invokes each fixture’s EVAL.ts independently with Vitest after the workflow completes and returns that output in testResult. Next work is richer review finding/location grading and transcript ingestion. The browser tests require Playwright Chromium and its system libraries. A successful workflow alone is not a passing eval.
+
+Credentials must be scoped to the eval organization. The current worker and seeder share the configured token; independent author/reviewer identities and merge gates are outside this quick loop. No merges or deployments occur. The initial runtime package is version-pinned but the workflow resolves transitive dependencies at install time; lock the runner dependency graph before publishing comparisons.
 
 Upstream: https://github.com/vercel-labs/agent-eval
