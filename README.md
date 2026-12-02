@@ -65,4 +65,4 @@ The unmodified viewer reads agent-eval's parsed Pi transcripts. To recover histo
 
 Implementation checks PR linkage, sections and file scope—not UI behavior. Review checks cover disposition, revision and one known defect. Triage currently requires a literal `Type:` field. Provider failures count in the totals. These checks do not establish general coding quality; semantic grading, functional checks and controlled retry policies are later improvements.
 
-[Comparison results](docs/discovery-comparison.md) · [Captured inputs](docs/event-inputs.md) · [Transcript verification](docs/transcript-verification.md)
+[Luna / Spark results](docs/luna-spark-comparison.md) · [Earlier Luna comparison](docs/discovery-comparison.md) · [Captured inputs](docs/event-inputs.md) · [Transcript verification](docs/transcript-verification.md)

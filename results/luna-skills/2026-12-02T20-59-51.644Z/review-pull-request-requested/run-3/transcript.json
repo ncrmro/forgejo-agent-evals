@@ -1,0 +1,380 @@
+{
+  "agent": "pi-coding-agent/luna-skills",
+  "model": "gpt-6-luna",
+  "events": [
+    {
+      "timestamp": "2026-12-02T21:01:46.544Z",
+      "type": "message",
+      "role": "user",
+      "content": "{\"action\":\"review_requested\",\"commit_id\":\"\",\"number\":2,\"pull_request\":{\"additions\":1,\"allow_maintainer_edit\":false,\"assignee\":null,\"assignees\":null,\"base\":{\"label\":\"main\",\"ref\":\"main\",\"repo\":{\"allow_fast_forward_only_merge\":true,\"allow_merge_commits\":true,\"allow_rebase\":true,\"allow_rebase_explicit\":true,\"allow_rebase_update\":true,\"allow_squash_merge\":true,\"archived\":false,\"archived_at\":\"1970-01-01T00:00:00Z\",\"avatar_url\":\"\",\"clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"created_at\":\"2026-12-02T19:39:54Z\",\"default_allow_maintainer_edit\":false,\"default_branch\":\"main\",\"default_delete_branch_after_merge\":false,\"default_merge_style\":\"merge\",\"default_update_style\":\"merge\",\"description\":\"\",\"empty\":false,\"fork\":false,\"forks_count\":0,\"full_name\":\"foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"globally_editable_wiki\":false,\"has_actions\":true,\"has_issues\":true,\"has_packages\":true,\"has_projects\":true,\"has_pull_requests\":true,\"has_releases\":true,\"has_wiki\":true,\"has_wiki_contents\":false,\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"id\":31,\"ignore_whitespace_conflicts\":false,\"internal\":false,\"internal_tracker\":{\"allow_only_contributors_to_track_time\":true,\"enable_issue_dependencies\":true,\"enable_time_tracker\":true},\"language\":\"HTML\",\"languages_url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/languages\",\"link\":\"\",\"mirror\":false,\"mirror_interval\":\"\",\"mirror_updated\":\"0001-01-01T00:00:00Z\",\"name\":\"eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"object_format_name\":\"sha1\",\"open_issues_count\":1,\"open_pr_counter\":1,\"original_url\":\"\",\"owner\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/d663d253b87565bd882b847f933fc309\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry-evals@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals\",\"id\":2,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry-evals\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry-evals\",\"visibility\":\"private\",\"website\":\"\"},\"parent\":null,\"permissions\":{\"admin\":false,\"pull\":false,\"push\":false},\"private\":true,\"release_counter\":0,\"repo_transfer\":null,\"size\":8,\"ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"stars_count\":0,\"template\":false,\"topics\":[],\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"watchers_count\":1,\"website\":\"\",\"wiki_branch\":\"main\",\"wiki_clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\",\"wiki_ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\"},\"repo_id\":31,\"sha\":\"cf3b2be400d1951c29b67b375ebcd05608fb8652\"},\"body\":\"## Goal\\nReview label clarification.\\n\\n## Changes\\nCandidate\\n\\n## Demo\\nReview only\",\"changed_files\":1,\"closed_at\":null,\"comments\":0,\"created_at\":\"2026-12-02T19:39:57Z\",\"deletions\":0,\"diff_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2.diff\",\"draft\":false,\"due_date\":null,\"flow\":0,\"head\":{\"label\":\"candidate\",\"ref\":\"candidate\",\"repo\":{\"allow_fast_forward_only_merge\":true,\"allow_merge_commits\":true,\"allow_rebase\":true,\"allow_rebase_explicit\":true,\"allow_rebase_update\":true,\"allow_squash_merge\":true,\"archived\":false,\"archived_at\":\"1970-01-01T00:00:00Z\",\"avatar_url\":\"\",\"clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"created_at\":\"2026-12-02T19:39:54Z\",\"default_allow_maintainer_edit\":false,\"default_branch\":\"main\",\"default_delete_branch_after_merge\":false,\"default_merge_style\":\"merge\",\"default_update_style\":\"merge\",\"description\":\"\",\"empty\":false,\"fork\":false,\"forks_count\":0,\"full_name\":\"foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"globally_editable_wiki\":false,\"has_actions\":true,\"has_issues\":true,\"has_packages\":true,\"has_projects\":true,\"has_pull_requests\":true,\"has_releases\":true,\"has_wiki\":true,\"has_wiki_contents\":false,\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"id\":31,\"ignore_whitespace_conflicts\":false,\"internal\":false,\"internal_tracker\":{\"allow_only_contributors_to_track_time\":true,\"enable_issue_dependencies\":true,\"enable_time_tracker\":true},\"language\":\"HTML\",\"languages_url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/languages\",\"link\":\"\",\"mirror\":false,\"mirror_interval\":\"\",\"mirror_updated\":\"0001-01-01T00:00:00Z\",\"name\":\"eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"object_format_name\":\"sha1\",\"open_issues_count\":1,\"open_pr_counter\":1,\"original_url\":\"\",\"owner\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/d663d253b87565bd882b847f933fc309\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry-evals@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals\",\"id\":2,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry-evals\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry-evals\",\"visibility\":\"private\",\"website\":\"\"},\"parent\":null,\"permissions\":{\"admin\":false,\"pull\":false,\"push\":false},\"private\":true,\"release_counter\":0,\"repo_transfer\":null,\"size\":8,\"ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"stars_count\":0,\"template\":false,\"topics\":[],\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"watchers_count\":1,\"website\":\"\",\"wiki_branch\":\"main\",\"wiki_clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\",\"wiki_ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\"},\"repo_id\":31,\"sha\":\"074b1801025eab8f12f53a71aff9cac6c821bde2\"},\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2\",\"id\":14,\"is_locked\":false,\"labels\":[],\"merge_base\":\"69fabe6d719ceff572c8166b36e964e155e6dae3\",\"merge_commit_sha\":null,\"mergeable\":false,\"merged\":false,\"merged_at\":null,\"merged_by\":null,\"milestone\":null,\"number\":2,\"patch_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2.patch\",\"pin_order\":0,\"requested_reviewers\":[{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/4fcca47939345ac99f2c7799cf700f8d\",\"created\":\"2026-12-02T19:39:57Z\",\"description\":\"\",\"email\":\"reviewer-92aa893a@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/reviewer-92aa893a\",\"id\":18,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"reviewer-92aa893a\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"reviewer-92aa893a\",\"visibility\":\"public\",\"website\":\"\"}],\"requested_reviewers_teams\":[],\"review_comments\":0,\"state\":\"open\",\"title\":\"Review candidate\",\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2\",\"user\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/9951326124f75f33267527af38e79416\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry\",\"id\":1,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry\",\"visibility\":\"public\",\"website\":\"\"}},\"repository\":{\"allow_fast_forward_only_merge\":true,\"allow_merge_commits\":true,\"allow_rebase\":true,\"allow_rebase_explicit\":true,\"allow_rebase_update\":true,\"allow_squash_merge\":true,\"archived\":false,\"archived_at\":\"1970-01-01T00:00:00Z\",\"avatar_url\":\"\",\"clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"created_at\":\"2026-12-02T19:39:54Z\",\"default_allow_maintainer_edit\":false,\"default_branch\":\"main\",\"default_delete_branch_after_merge\":false,\"default_merge_style\":\"merge\",\"default_update_style\":\"merge\",\"description\":\"\",\"empty\":false,\"fork\":false,\"forks_count\":0,\"full_name\":\"foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"globally_editable_wiki\":false,\"has_actions\":true,\"has_issues\":true,\"has_packages\":true,\"has_projects\":true,\"has_pull_requests\":true,\"has_releases\":true,\"has_wiki\":true,\"has_wiki_contents\":false,\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"id\":31,\"ignore_whitespace_conflicts\":false,\"internal\":false,\"internal_tracker\":{\"allow_only_contributors_to_track_time\":true,\"enable_issue_dependencies\":true,\"enable_time_tracker\":true},\"language\":\"HTML\",\"languages_url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/languages\",\"link\":\"\",\"mirror\":false,\"mirror_interval\":\"\",\"mirror_updated\":\"0001-01-01T00:00:00Z\",\"name\":\"eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"object_format_name\":\"sha1\",\"open_issues_count\":1,\"open_pr_counter\":1,\"original_url\":\"\",\"owner\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/d663d253b87565bd882b847f933fc309\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals\",\"id\":2,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry-evals\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry-evals\",\"visibility\":\"private\",\"website\":\"\"},\"parent\":null,\"permissions\":{\"admin\":true,\"pull\":true,\"push\":true},\"private\":true,\"release_counter\":0,\"repo_transfer\":null,\"size\":8,\"ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"stars_count\":0,\"template\":false,\"topics\":[],\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"watchers_count\":1,\"website\":\"\",\"wiki_branch\":\"main\",\"wiki_clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\",\"wiki_ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\"},\"requested_reviewer\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/4fcca47939345ac99f2c7799cf700f8d\",\"created\":\"2026-12-02T19:39:57Z\",\"description\":\"\",\"email\":\"reviewer-92aa893a@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/reviewer-92aa893a\",\"id\":18,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"reviewer-92aa893a\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"reviewer-92aa893a\",\"visibility\":\"public\",\"website\":\"\"},\"review\":null,\"sender\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/9951326124f75f33267527af38e79416\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry\",\"id\":1,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry\",\"visibility\":\"public\",\"website\":\"\"}}",
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"action\":\"review_requested\",\"commit_id\":\"\",\"number\":2,\"pull_request\":{\"additions\":1,\"allow_maintainer_edit\":false,\"assignee\":null,\"assignees\":null,\"base\":{\"label\":\"main\",\"ref\":\"main\",\"repo\":{\"allow_fast_forward_only_merge\":true,\"allow_merge_commits\":true,\"allow_rebase\":true,\"allow_rebase_explicit\":true,\"allow_rebase_update\":true,\"allow_squash_merge\":true,\"archived\":false,\"archived_at\":\"1970-01-01T00:00:00Z\",\"avatar_url\":\"\",\"clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"created_at\":\"2026-12-02T19:39:54Z\",\"default_allow_maintainer_edit\":false,\"default_branch\":\"main\",\"default_delete_branch_after_merge\":false,\"default_merge_style\":\"merge\",\"default_update_style\":\"merge\",\"description\":\"\",\"empty\":false,\"fork\":false,\"forks_count\":0,\"full_name\":\"foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"globally_editable_wiki\":false,\"has_actions\":true,\"has_issues\":true,\"has_packages\":true,\"has_projects\":true,\"has_pull_requests\":true,\"has_releases\":true,\"has_wiki\":true,\"has_wiki_contents\":false,\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"id\":31,\"ignore_whitespace_conflicts\":false,\"internal\":false,\"internal_tracker\":{\"allow_only_contributors_to_track_time\":true,\"enable_issue_dependencies\":true,\"enable_time_tracker\":true},\"language\":\"HTML\",\"languages_url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/languages\",\"link\":\"\",\"mirror\":false,\"mirror_interval\":\"\",\"mirror_updated\":\"0001-01-01T00:00:00Z\",\"name\":\"eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"object_format_name\":\"sha1\",\"open_issues_count\":1,\"open_pr_counter\":1,\"original_url\":\"\",\"owner\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/d663d253b87565bd882b847f933fc309\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry-evals@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals\",\"id\":2,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry-evals\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry-evals\",\"visibility\":\"private\",\"website\":\"\"},\"parent\":null,\"permissions\":{\"admin\":false,\"pull\":false,\"push\":false},\"private\":true,\"release_counter\":0,\"repo_transfer\":null,\"size\":8,\"ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"stars_count\":0,\"template\":false,\"topics\":[],\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"watchers_count\":1,\"website\":\"\",\"wiki_branch\":\"main\",\"wiki_clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\",\"wiki_ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\"},\"repo_id\":31,\"sha\":\"cf3b2be400d1951c29b67b375ebcd05608fb8652\"},\"body\":\"## Goal\\nReview label clarification.\\n\\n## Changes\\nCandidate\\n\\n## Demo\\nReview only\",\"changed_files\":1,\"closed_at\":null,\"comments\":0,\"created_at\":\"2026-12-02T19:39:57Z\",\"deletions\":0,\"diff_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2.diff\",\"draft\":false,\"due_date\":null,\"flow\":0,\"head\":{\"label\":\"candidate\",\"ref\":\"candidate\",\"repo\":{\"allow_fast_forward_only_merge\":true,\"allow_merge_commits\":true,\"allow_rebase\":true,\"allow_rebase_explicit\":true,\"allow_rebase_update\":true,\"allow_squash_merge\":true,\"archived\":false,\"archived_at\":\"1970-01-01T00:00:00Z\",\"avatar_url\":\"\",\"clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"created_at\":\"2026-12-02T19:39:54Z\",\"default_allow_maintainer_edit\":false,\"default_branch\":\"main\",\"default_delete_branch_after_merge\":false,\"default_merge_style\":\"merge\",\"default_update_style\":\"merge\",\"description\":\"\",\"empty\":false,\"fork\":false,\"forks_count\":0,\"full_name\":\"foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"globally_editable_wiki\":false,\"has_actions\":true,\"has_issues\":true,\"has_packages\":true,\"has_projects\":true,\"has_pull_requests\":true,\"has_releases\":true,\"has_wiki\":true,\"has_wiki_contents\":false,\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"id\":31,\"ignore_whitespace_conflicts\":false,\"internal\":false,\"internal_tracker\":{\"allow_only_contributors_to_track_time\":true,\"enable_issue_dependencies\":true,\"enable_time_tracker\":true},\"language\":\"HTML\",\"languages_url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/languages\",\"link\":\"\",\"mirror\":false,\"mirror_interval\":\"\",\"mirror_updated\":\"0001-01-01T00:00:00Z\",\"name\":\"eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"object_format_name\":\"sha1\",\"open_issues_count\":1,\"open_pr_counter\":1,\"original_url\":\"\",\"owner\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/d663d253b87565bd882b847f933fc309\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry-evals@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals\",\"id\":2,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry-evals\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry-evals\",\"visibility\":\"private\",\"website\":\"\"},\"parent\":null,\"permissions\":{\"admin\":false,\"pull\":false,\"push\":false},\"private\":true,\"release_counter\":0,\"repo_transfer\":null,\"size\":8,\"ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"stars_count\":0,\"template\":false,\"topics\":[],\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"watchers_count\":1,\"website\":\"\",\"wiki_branch\":\"main\",\"wiki_clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\",\"wiki_ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\"},\"repo_id\":31,\"sha\":\"074b1801025eab8f12f53a71aff9cac6c821bde2\"},\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2\",\"id\":14,\"is_locked\":false,\"labels\":[],\"merge_base\":\"69fabe6d719ceff572c8166b36e964e155e6dae3\",\"merge_commit_sha\":null,\"mergeable\":false,\"merged\":false,\"merged_at\":null,\"merged_by\":null,\"milestone\":null,\"number\":2,\"patch_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2.patch\",\"pin_order\":0,\"requested_reviewers\":[{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/4fcca47939345ac99f2c7799cf700f8d\",\"created\":\"2026-12-02T19:39:57Z\",\"description\":\"\",\"email\":\"reviewer-92aa893a@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/reviewer-92aa893a\",\"id\":18,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"reviewer-92aa893a\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"reviewer-92aa893a\",\"visibility\":\"public\",\"website\":\"\"}],\"requested_reviewers_teams\":[],\"review_comments\":0,\"state\":\"open\",\"title\":\"Review candidate\",\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/pulls/2\",\"user\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/9951326124f75f33267527af38e79416\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry\",\"id\":1,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry\",\"visibility\":\"public\",\"website\":\"\"}},\"repository\":{\"allow_fast_forward_only_merge\":true,\"allow_merge_commits\":true,\"allow_rebase\":true,\"allow_rebase_explicit\":true,\"allow_rebase_update\":true,\"allow_squash_merge\":true,\"archived\":false,\"archived_at\":\"1970-01-01T00:00:00Z\",\"avatar_url\":\"\",\"clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"created_at\":\"2026-12-02T19:39:54Z\",\"default_allow_maintainer_edit\":false,\"default_branch\":\"main\",\"default_delete_branch_after_merge\":false,\"default_merge_style\":\"merge\",\"default_update_style\":\"merge\",\"description\":\"\",\"empty\":false,\"fork\":false,\"forks_count\":0,\"full_name\":\"foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"globally_editable_wiki\":false,\"has_actions\":true,\"has_issues\":true,\"has_packages\":true,\"has_projects\":true,\"has_pull_requests\":true,\"has_releases\":true,\"has_wiki\":true,\"has_wiki_contents\":false,\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"id\":31,\"ignore_whitespace_conflicts\":false,\"internal\":false,\"internal_tracker\":{\"allow_only_contributors_to_track_time\":true,\"enable_issue_dependencies\":true,\"enable_time_tracker\":true},\"language\":\"HTML\",\"languages_url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9/languages\",\"link\":\"\",\"mirror\":false,\"mirror_interval\":\"\",\"mirror_updated\":\"0001-01-01T00:00:00Z\",\"name\":\"eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"object_format_name\":\"sha1\",\"open_issues_count\":1,\"open_pr_counter\":1,\"original_url\":\"\",\"owner\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/d663d253b87565bd882b847f933fc309\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry-evals\",\"id\":2,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry-evals\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry-evals\",\"visibility\":\"private\",\"website\":\"\"},\"parent\":null,\"permissions\":{\"admin\":true,\"pull\":true,\"push\":true},\"private\":true,\"release_counter\":0,\"repo_transfer\":null,\"size\":8,\"ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.git\",\"stars_count\":0,\"template\":false,\"topics\":[],\"updated_at\":\"2026-12-02T19:40:00Z\",\"url\":\"http://ncrmro-workstation:16500/api/v1/repos/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9\",\"watchers_count\":1,\"website\":\"\",\"wiki_branch\":\"main\",\"wiki_clone_url\":\"http://ncrmro-workstation:16500/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\",\"wiki_ssh_url\":\"ssh://git@localhost/foundry-evals/eval-1e8c2043-282a-4187-9ea1-a706699402c9.wiki.git\"},\"requested_reviewer\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/4fcca47939345ac99f2c7799cf700f8d\",\"created\":\"2026-12-02T19:39:57Z\",\"description\":\"\",\"email\":\"reviewer-92aa893a@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/reviewer-92aa893a\",\"id\":18,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"reviewer-92aa893a\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"reviewer-92aa893a\",\"visibility\":\"public\",\"website\":\"\"},\"review\":null,\"sender\":{\"active\":false,\"avatar_url\":\"http://ncrmro-workstation:16500/avatars/9951326124f75f33267527af38e79416\",\"created\":\"2026-12-02T18:30:40Z\",\"description\":\"\",\"email\":\"foundry@noreply.ncrmro-workstation\",\"followers_count\":0,\"following_count\":0,\"full_name\":\"\",\"html_url\":\"http://ncrmro-workstation:16500/foundry\",\"id\":1,\"is_admin\":false,\"language\":\"\",\"last_login\":\"0001-01-01T00:00:00Z\",\"location\":\"\",\"login\":\"foundry\",\"login_name\":\"\",\"prohibit_login\":false,\"pronouns\":\"\",\"restricted\":false,\"source_id\":0,\"starred_repos_count\":0,\"username\":\"foundry\",\"visibility\":\"public\",\"website\":\"\"}}"
+            }
+          ],
+          "timestamp": 1796245306544
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:46.686Z",
+      "type": "tool_call",
+      "tool": {
+        "name": "file_read",
+        "originalName": "read",
+        "args": {
+          "path": "/tmp/foundry-pi-AGz1hU/.agents/skills/review-pull-request/SKILL.md",
+          "_extractedPath": "/tmp/foundry-pi-AGz1hU/.agents/skills/review-pull-request/SKILL.md"
+        }
+      },
+      "raw": {
+        "type": "toolCall",
+        "id": "call_e0875cfccd194081b2f1092464f3c09e|fc_0802f9b63fac00f2016b10873b39d087d192c90e484c8b2b7c",
+        "name": "read",
+        "arguments": {
+          "path": "/tmp/foundry-pi-AGz1hU/.agents/skills/review-pull-request/SKILL.md"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:47.504Z",
+      "type": "tool_result",
+      "tool": {
+        "name": "file_read",
+        "originalName": "read",
+        "result": "---\nname: review-pull-request\ndescription: Review a pull request diff for introduced defects and submit a revision-specific review.\n---\n\nRead the native PR and immutable diff with read_context. Evaluate introduced defects against the issue requirements. Do not report harmless changes, pre-existing defects or speculative preferences as blocking findings.\nUse submit_review with approve when no actionable defects exist, otherwise block. Each finding must explain the failure and cite its actual file and new-file line. Review only the supplied revision. Positive comments must never become repair requests.\n",
+        "success": true
+      },
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_e0875cfccd194081b2f1092464f3c09e|fc_0802f9b63fac00f2016b10873b39d087d192c90e484c8b2b7c",
+          "toolName": "read",
+          "content": [
+            {
+              "type": "text",
+              "text": "---\nname: review-pull-request\ndescription: Review a pull request diff for introduced defects and submit a revision-specific review.\n---\n\nRead the native PR and immutable diff with read_context. Evaluate introduced defects against the issue requirements. Do not report harmless changes, pre-existing defects or speculative preferences as blocking findings.\nUse submit_review with approve when no actionable defects exist, otherwise block. Each finding must explain the failure and cite its actual file and new-file line. Review only the supplied revision. Positive comments must never become repair requests.\n"
+            }
+          ],
+          "details": {},
+          "isError": false,
+          "durationMs": 1,
+          "timestamp": 1796245307504
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:46.686Z",
+      "type": "message",
+      "role": "assistant",
+      "content": "",
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "call_e0875cfccd194081b2f1092464f3c09e|fc_0802f9b63fac00f2016b10873b39d087d192c90e484c8b2b7c",
+              "name": "read",
+              "arguments": {
+                "path": "/tmp/foundry-pi-AGz1hU/.agents/skills/review-pull-request/SKILL.md"
+              }
+            }
+          ],
+          "api": "openai-responses",
+          "provider": "foundry",
+          "model": "gpt-6-luna",
+          "usage": {
+            "input": 3,
+            "output": 42,
+            "cacheRead": 0,
+            "cacheWrite": 4836,
+            "reasoning": 0,
+            "totalTokens": 4881,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796245306686,
+          "responseId": "resp_0802f9b63fac00f2016b10873aeab887d185f393b0b57a3e7b",
+          "rawStopReason": "completed",
+          "durationMs": 814,
+          "thinkingLevel": "off"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:47.506Z",
+      "type": "tool_call",
+      "tool": {
+        "name": "unknown",
+        "originalName": "read_context",
+        "args": {}
+      },
+      "raw": {
+        "type": "toolCall",
+        "id": "call_47e439c70183450b96cae90fc654c136|fc_0802f9b63fac00f2016b10873c08c087d18294ac208811ee8c",
+        "name": "read_context",
+        "arguments": {}
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:48.198Z",
+      "type": "tool_result",
+      "tool": {
+        "name": "unknown",
+        "originalName": "read_context",
+        "result": "{\"base\":\"9667b2c5ed44aeee5f72b85152bebf4122881aae\",\"baseBranch\":\"main\",\"pr\":2,\"head\":\"205c4316ece5ffc720e8d76d3bdf3714912db4df\",\"pullRequest\":{\"number\":2,\"title\":\"Review candidate\",\"body\":\"## Goal\\nReview label clarification.\\n\\n## Changes\\nCandidate\\n\\n## Demo\\nReview only\",\"base\":\"9667b2c5ed44aeee5f72b85152bebf4122881aae\",\"head\":\"205c4316ece5ffc720e8d76d3bdf3714912db4df\"},\"diff\":\"diff --git a/label.txt b/label.txt\\nnew file mode 100644\\nindex 0000000..8975da6\\n--- /dev/null\\n+++ b/label.txt\\n@@ -0,0 +1 @@\\n+Order preview\\n\\\\ No newline at end of file\\n\"}",
+        "success": true
+      },
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_47e439c70183450b96cae90fc654c136|fc_0802f9b63fac00f2016b10873c08c087d18294ac208811ee8c",
+          "toolName": "read_context",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"base\":\"9667b2c5ed44aeee5f72b85152bebf4122881aae\",\"baseBranch\":\"main\",\"pr\":2,\"head\":\"205c4316ece5ffc720e8d76d3bdf3714912db4df\",\"pullRequest\":{\"number\":2,\"title\":\"Review candidate\",\"body\":\"## Goal\\nReview label clarification.\\n\\n## Changes\\nCandidate\\n\\n## Demo\\nReview only\",\"base\":\"9667b2c5ed44aeee5f72b85152bebf4122881aae\",\"head\":\"205c4316ece5ffc720e8d76d3bdf3714912db4df\"},\"diff\":\"diff --git a/label.txt b/label.txt\\nnew file mode 100644\\nindex 0000000..8975da6\\n--- /dev/null\\n+++ b/label.txt\\n@@ -0,0 +1 @@\\n+Order preview\\n\\\\ No newline at end of file\\n\"}"
+            }
+          ],
+          "details": {},
+          "isError": false,
+          "durationMs": 0,
+          "timestamp": 1796245308198
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:47.506Z",
+      "type": "message",
+      "role": "assistant",
+      "content": "",
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "call_47e439c70183450b96cae90fc654c136|fc_0802f9b63fac00f2016b10873c08c087d18294ac208811ee8c",
+              "name": "read_context",
+              "arguments": {}
+            }
+          ],
+          "api": "openai-responses",
+          "provider": "foundry",
+          "model": "gpt-6-luna",
+          "usage": {
+            "input": 3,
+            "output": 14,
+            "cacheRead": 4836,
+            "cacheWrite": 157,
+            "reasoning": 0,
+            "totalTokens": 5010,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796245307506,
+          "responseId": "resp_0802f9b63fac00f2016b10873ba0fc87d1a3d08e802c8bd760",
+          "rawStopReason": "completed",
+          "durationMs": 691,
+          "thinkingLevel": "off"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:48.199Z",
+      "type": "tool_call",
+      "tool": {
+        "name": "unknown",
+        "originalName": "submit_review",
+        "args": {
+          "decision": "approve",
+          "findings": []
+        }
+      },
+      "raw": {
+        "type": "toolCall",
+        "id": "call_8e82810d72094856b975d025f78c513d|fc_0802f9b63fac00f2016b10873f2e8087d1baaba93c6157d0bd",
+        "name": "submit_review",
+        "arguments": {
+          "decision": "approve",
+          "findings": []
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:51.305Z",
+      "type": "tool_result",
+      "tool": {
+        "name": "unknown",
+        "originalName": "submit_review",
+        "result": "Review submitted. Stop.",
+        "success": true
+      },
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_8e82810d72094856b975d025f78c513d|fc_0802f9b63fac00f2016b10873f2e8087d1baaba93c6157d0bd",
+          "toolName": "submit_review",
+          "content": [
+            {
+              "type": "text",
+              "text": "Review submitted. Stop."
+            }
+          ],
+          "details": {},
+          "isError": false,
+          "durationMs": 0,
+          "timestamp": 1796245311305
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:48.199Z",
+      "type": "message",
+      "role": "assistant",
+      "content": "",
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "thinkingSignature": "{\"type\":\"reasoning\",\"id\":\"rs_0802f9b63fac00f2016b10873f1c4c87d19b881af6f07ecb97\",\"summary\":[],\"content\":[],\"encrypted_content\":\"gAAAAABrEIc_QAqCRjD42pRrdpDF101Ahbnz0zQcJ8eYq7jTXzToTZHI_ukY_FisI58i7ImCiXljGXi9-4CRJSC6CHlffUNwhEpQyGjPqUoS0XXm-RnwsTibl5FAbeD5qo16zwheMa1byK-rwJkkkHj7C0VMMmxhw03Tq2lD_onK2JeqnQbwQSMhggpN_ICCbwId2v2r6aRdE1SE31nqIU9WuSrycZp-Ni88QydEiFUQCR4pUfPGwD9LjGggItgxRMoFdkGUDzPi1Wqa_8zPVR3YhYxZWe5lvXfxnnGAR_isjhkQ8NWJFh0xk4VRE_YIFiSJXOQ5UzK1HYnrQnes26-yV21bzuzI8CXob7sAkSTAPl-09BFaStVKHixxvg2Q7IdysK3ceCt_nBk2FeVy4aIDMzSUpyNWxq-E8PKua0QLuq-3LQEdzENPBGS4cNRqsDPlZFgOifGJciEKmKFMwZsVdGfjo9DsY6C3AtLBeIIfJ64Itq6CHCjPAvykqc3QQMhzrq1IPSNXRp4oklNxJIQDqYyZRTYCiy4TfI9Zk-yC0QPxED33hhwuqe5k7HOO9HelLEJQZQyLFYKTNFAmuJ0Sd-CiXt5hxVdb6_yHMBYKnNjeCfwdnck-6Pk0jYgiAioKvE87_k3FVEVkQQozWTLJ-QgF_rmYT25ykvjIj2P2ZaULTBGQjsiufvgtVUiGamKqVqLj_3YdL6yowfz7QdYgbPkc5S1qSOF5ueFnz1C-YhL8F7m7Yl0UD3khD8oMJ4wjWWy5LHKkEqyq9wGJt8ztPAEK9fx92gZz6l0Vjwvi-IenHoAHJCBtSRJZd1Ib05-mZaBMk1LL1uZ40UQpqYwa-2NhcAx_kkeMuh-t2KPdlKm6j-DQJmSC6s_Fo9DnF-fY3GDs2vxjyK3wRzzgE-nr07oQ2qaPvkmHse3tTNU3Dekbnz6A9cVrS7KBl-bPxSe8oymT97NcBTmmBNDeK12AFgBZX-0XswCo3-OY2cmag-ctfLoPZTzXhhJgf3Bag5Y3_E_-JNPrDiiJ6tDqBT4aVOgenLg324Sw4ElSBsSxHe9vN3P2mscYkKslqfoSo-mG4exwF-4Gpxm02neHcfPAu95Dr__Qeyq0P70Oj2oxa-wwtjfS6dHYsWauK3s4qPQSaZDgiIh2o4gtA7-xBS5Y4QtLTRZcm_iLnwwkeiq0tHsPC0zNIgZ6zu_w3Rb-Aglo54lSVS6rhmKholA7pATVdTp-ye7owDgp1ebXiVhe8zXUO07nc0rtOnRfkrEzGpgk0F9FumlVu1klM3y-u71oKode6PFPPJOTmPHgnL1OT3synhpMaARumRj_C3UHzA-vD3et456leUTamVm5OTUUkFyBCkcsQ72A3VUVCv0n2v3d6za_pqvnXQKqe-AuK13cNPN_WyOrTJ6CHh49VvcUzueIcxWCJxOW_yJy1TrTU89lkKumU5K72mRDASdzIu8IH1tb95g7ee9C1bOiK5xY9mjlNxsIspowKWnSGKu-CA3faFBWDp2NqLj_c99V3QLiwsQuXZPbyKKZQQe5VgJintjvus-T1m6gslyZCGY-FA9_o2lNek8NmxrBQPMYiuv2Rv51YJeiyPnfHNwj01sTbO5eyxwQpXl9rVtFciL_htvINrfbaA2cypFvZ4smDayh9NR_ciLsXAXjJJC63Ttpz3AYE_2KPxLR6k3rYi-LmVQgre24KybrONrDvZT_y-T-n00e6Yo-Lf4m2m3Ex7ZLyuDj2ZFLIS4ol-1abvaJodB7HDqc6MSYq6eFnyMVMW0KxaylKVAu1PZnRM4bem_6jZORbF4cxVZn6HioJ_Qdx-08XKElrnqPWvhUmKeyu1Qo-Hk16YpHf9ofRAeNuVmjAoOrw0ZbfC_L_W7HT3D2K8boZ-F_ko0fFLfqekVQAPtoQvl3nUAeSqoOLtrAVJuxMZH76a85UgXsIEg5JtpubxDhvkl8CJI6xy3TuOpJCZKOYPr0w_bOnKoI0EByNo2efZIZtLBbzKnzvBpMg2pxD44lWWlefmOqwR2Kjz1mdHzyl6ZnZCrE4CjN3N4HeQ08LDGqLOpK1PtwjchRU8zjTw7T5m2jnIwST3yTmO4ZDCBkn7-KvuL6BMB8XsLMDqzz4wFi1uIqVwSwGsghJNmGp61bqFi1o047ufQWgAbHKXX-fYgwimMfAA0GRXxrC-kfvKrPjzFaP8LCzQugPIk67PkjGRho3NPK88DDy0PWMrdOqi8wDG96rRZWt554rz2YqaF6dKv8ZpW6Zif3oZmw4g8bAvwtGpCd14ixHGE0pLLVp2rLT0DHRtuMN31nHWlDwRTfBVpvHEtk2GLPTOGDtgAA3Wkfadj_VUcYO5LooES0FsJR4Y3lhpNABctrTzcOfq8e3mTmb3UhpMeirqEngSH--nrwSzvvDY-74YHSJbT2OjyCWvv-6HEWwpKSfKh0IbJcLyvm36tmMnBa67jmp9xbZR7yQInhCqNvaGyeUc95KNZ-_3qh9XTkrh1B1a5wKPPbzNBQti92oAze6tl51oR1sNYdbSdfmbQu-GDdINsRbRKn2hQFMhteAW-chHM7js6YidzK_SLbvrfPFw7-0_deyPZbrCO4HRNGFmVLmOe8Gdc_ye0jeBwZgVjxiQyWde34orfESDJPrkQMDvtgP1q8pLkYm55I3DWLM3sqLMpcHso_3w6K-oFWZIg1IUlB4hZKvwbWV3-bH2u_I2vXJtyZDIOYTJXGLMq91pTolWIeYkoGic-Ao1nJPEX1hrSwXuVADMEV8UaVEXmSf2l5Pf4tb06HtM9U1vhbmI19PZ_1nGdS4q1YCx2H8dDfxhh0NuQmkwaI8OgCYJvhHDuWJ_N7GULgpo3F2hyhZNPItGPkrH0rJrR67nAO7049h1kGBxfHJukfkPt6R6k27k0Zg_X-Q1OCfS7YLOyklAOKopIVlllI1bqUnU55ksv2XkvrEyyokHZXKH48kTa-kICv0Wm20ScVIBUS4R2NDPpgrIo_3VCmsA3Fmacoi4G-4nTYKI0ABMFa9aF38iUGqVc3_uspiGTtnS9ygPCM3yn9H3mcQ_r2NeeDFyOmpaSfxzIht-cvihJiNc4ZkrTifSHHAkVsyR99Yhv8KWeXFRRhc0BZjSYVy48QiIkD0IcLdjpJ8vvGfAO-YCnBZKF-4havOfIW37MwZoeqYpROv6UwE-VbvrYhG4m9gTR3yC5Hlx6zkg4uJ28u1HODCIG3QgIGLfFcprXLIwQl_KiLB2shXcl_RpziIyeN0yVwU8ZyUPo6ZHgIE85qJBDOtggJALr-aO8fhQLVAVKL4yhEn-qr3rU7svenykizcAoI3dLllfH4GznoNeDkUOCdzMaObojwRpGvf2O5IgGQYKJKvEF14Y-Lm_w5ZpaXXP7JHnF3sDPXesZlBm979Z3LXCsaJvXltynFPL6vvNBy8QXottQ0TSoR1W-8nLhZ4bgLCYhiImIuCFZGSIxfbYNiK3znD-AtlNN4cPmBNI319iESrQMkbPFmb6NYH6uvRwMDsmC0-XG4ZJ7qPaBoy-u7Rxzvm2bQQf5C_0QqHS4Pp1w3L3ZXpQa2Nb_Y1osOy3sp0KZUqPJkTZhGTTx0KjK1WWySVYX6ai4QyKqR8KC6MSt77D4DR-euzNoUaCMzRhuUiAJ2mKsncA9bhsBxkCSwaPyqkik0prkxOOlEQNzH1YAZw-Vpe6iWZfV4NtHTnJVSak-_PoOwJMFdwosIONWkaBAZDvzGJ-9WnIs5JycBBW6Go05Ll8YqTGCEXdV6s0hqsJv34ir3JZfHMiK1Zj5ATLXieMb3Ncvr7Pf_-yPKSwmaIncl_ySe5KeeEnPC-49w8qDzu9EIfMSY-_4gkFYFevZH5cL19u9o2_Y0fInCUAbJxzIhOuX9n3BNI030tDBk0edJv6H-qOXofmRDsi0OmbxKrQ7j8JWsZzsdvxysjb7bbzdmrJxP1vpoCUvvtuEoqlWp_kbb3PrYEkie3g65WrId-sxbzLwnEeMP7Xgtw8-0IDgLTNb02vthlbSrdHfO6s0nYGONCnVm_RjNR8lcfeoh9j98vEwFgN9LJSu-BLGB9Nrsd6YLIJTfPau6AXJCtsCggsw0Lbx26dnoElZ5vn1ayoiS07P2AqCYaQuuImEINId9bIqIIgrcZU43JTmTZweiLwFUK0FxxXtuCKvN9TzF8xx7M9210oCSONJ4O_hFq56fs4dyB8JzmCqtPdUbUx8AFcKOuImHsu7-lqF6QVPd4zm7XXX4qpGF7rXLlhgb2CUxageIhYI2DClgY1gMPNI97hmCMh8Zl4V3S72V5j-7QKDgNFS1NpBOOz6_OwT5Bv9afDNBDwkKP3j-Z62Sf7YOMFuDhcWLYJcQ7-Ons0FpO_Xudidzvb0PbzKuU9g4rw6UZDBdoXfuOhcOTzwQXUkaMxvRuL7-QegpuQcf1MSkBGy1pZig_d8jP_TwWbQLSG_nwBNTYoiZAiWzuKRKxTW_leBex3UyvkAtRW4QpL54ROVKc-tnIKW47G63eiwjKVHx7Mv01MWspe1bNTNY-cUf9Y9bUQep4onfXqRW61ep1YfGnAvmZRkrteeWeC_u2_VNXaZYLi03Hd_A0sHo0tqatMiwZ51Q_0S7KZJulL8bB97M25Lu-zhn6Kd5M4E1we801MWDlv0ofOvmHi7Ev4MlOWC2y14eLipQsVHE147d0FXBR9RbYzzTMTOJCILZ2Bn124u0wbr98Q2mF-fsZmvGNh-cORTELjzJZ58QXqHxbxuV9xTINmx6ERfmqiTtXI_2d8WECoDusu1mumdxnZtgiEhezdY2NvyVZ8mXg_7-EuOCY20XwsUtWUVyzoZoNLQqunHukEtvvYuxKUhlcpgrtzNxxG4M4n-ADQoGMJ37ekGQB14pil2POtrLVkDtSF1oBDSwYpbtq06B9YK2fKB0jv_kWcsYX-hc8Wz519bjXdBQQ8H8BforouX1abY9dlGbpLkPFKOb6m8B9h35uxEjscoxit3q-rHF5-QFSQzrA85G-5N5XV5Cx6hhCmwveNNRSLkBRMpKffXsjIHgOnIKCia_zHN4AGhBN3pPbk5G61cFd1vxumkKeuyLj9mTHZhL2ZGEDHbcxZggpUBeI5j2dXG-m_XkNZSFJUlYOwOuZGqaZyqBpTanghD5OkVYL8jvJ05f6nrSr-nPMA2vuEc9b2i3xQJmyf_V92bIatQFNrVjxlkfZO3JrXo500HciRw9c50PNTq6gYgihV5RV0drozIB5OiIl34hYB49NxCDeqDIu402j-9UdusKLJFYFA5vQmEw3y_vFEBNYoJ8CKF00IwsSkpzaTtGyru9gXcjLXaj6iA0su9ZPesEomEndsI5ne9_i0qVrmUSVh2c0YNdkHN2yqOym3Jmoc2a0o2TDY52MhR2uAG6L_rwoQVJg1cDRa5fj23Jm5C4ViKKqy4bo6rSUUxVpAtrBMIvloVAi9-ZMTHc0BioA0JKRAPzfprihzBRX3SzWzGo7mj05v9__cimV3-PT3uvtfmOMjVo0QL-sOib5FCoK2vStlpgcX3bJDI8Yvew2pdKgJo4PGwW7piR71etJsZTTE9g7zcJX6QeysUFStaxe0EuplyNM2mY_YYa59bNvdLB6ZjPphCvpz7hyEyTjpjcAz3Tpoj0NNQQ-bcbuSalmjgKDDTrBK0lTolm48H8K5Kx31cgnXRLzpYYfgurQX7bfXR8lDHFuEjiX-cBYRrvhcttc1MxmhCp0KVRglTN0uPjAEpnlJg1vD_YjC1XIG8FJZGnm3tw18MULtUJ-7VhqWzrxRkqboKxkJYgLeSeqIuOdzgmCoNgiIS8U0hAOK9aar08CLfvw4UGbnxoadkqOBH4QKi0Wbtu4DdEGrl3vOsTSOAFmbHmJA4QCisYXzDTh0GvvsDvfgD8EEh5h1m2n6e2KUgP2SIsrQOCk349yS25DH68c_xxxZUrpNyaqjrs2LKXntqsmvKazzx1gcEhPkcZ90pea95N50sEKLTGq7o1lOwPc3EZPDBBmI3MpXdG0mXeuKqQtddJbyXaI5pt1UbsQycFHWFnwwsi_FJ-wV4V4OMafrDUNkgmmkGV38ZlyIOcVEh1QXtAbPQQz7JPjrEbwkfpKvwOdLqcQm53aWPj7AR0ClmXVC0WUuHXwaV6PzslB3pYjpoWPv5CZvFE4e0FVegyVaLMmMus4OZAvpguGX7uokdG8ettefisVV7oXCmEKUqaIkTuwyn1i-Za_ujJdDV1GNIG2tD6qiEU3YfK71gLR0367i6NkOQ4Ql69rdowb7GVUxi-1wGHeURflKmXKR6PP-xYlEtBvPea_4R869MpLZwWjAFE8WRAks_mZkk2dsoyA7NjrB6BKYqqwC1xvTzBMq_519cQE73rI7hFKDm_yo02-I9f7_hp4xJiqZm_mcxIzkYJu14wQqDVzU2bCvatyu8qEifCrRQPhD5BDHp66RFYeCwwLnOEp1SLpfhY0Ex30zYBmzsxp0QhPFtayr520wY4QvmI71KCG4f_LDnjPg5VZTATVdYItlNPPZVTA5c4v-ZwleEWrpvvHDrfQghMwzaXPUerWUwqY0HqxcMXhapMbOCACnomXIEFVi9UJ_SI46yTG-rwkunsKlP3plaYeeDkFk3Pb-NcQjHz3Ms7B8y8gvW-p5vENajaOc5gBsfrijREABfMkHgMr7-TGbL2cGGYE3dB2CXQ4cE4SyUyT29j1SLNsKMGpNBQht2BWNUm8LkLqxn39Gd9xfdroT1U4k0bJREm_gpGnAcynv0FNVDTBopks2SNSmM_t2gK9h67YDEN91OzRMCjZQkxT983ooXdt1fWmmGx43oXmhxgivkMvMaZLMM9kakJewXwmeLUUK-h11zub4OJwX2PLzq6bs_Xn5sGbeshkZErCsQAYZ9oaZ86PtWEFRDP7l6xiC2tmeZF6SOUw5ScoDirjv54hLlOr7HoIRXLUqXO8kdwRp5ci2a0ic6qGxiqLg==\"}"
+            },
+            {
+              "type": "toolCall",
+              "id": "call_8e82810d72094856b975d025f78c513d|fc_0802f9b63fac00f2016b10873f2e8087d1baaba93c6157d0bd",
+              "name": "submit_review",
+              "arguments": {
+                "decision": "approve",
+                "findings": []
+              }
+            }
+          ],
+          "api": "openai-responses",
+          "provider": "foundry",
+          "model": "gpt-6-luna",
+          "usage": {
+            "input": 3,
+            "output": 324,
+            "cacheRead": 4993,
+            "cacheWrite": 237,
+            "reasoning": 300,
+            "totalTokens": 5557,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796245308199,
+          "responseId": "resp_0802f9b63fac00f2016b10873c674887d194fd3b6de53d679a",
+          "rawStopReason": "completed",
+          "durationMs": 3104,
+          "thinkingLevel": "off"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-02T21:01:51.306Z",
+      "type": "message",
+      "role": "assistant",
+      "content": "Approved. The PR adds a single label value, “Order preview,” and the supplied diff shows no actionable defect.",
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Approved. The PR adds a single label value, “Order preview,” and the supplied diff shows no actionable defect.",
+              "textSignature": "{\"v\":1,\"id\":\"msg_0802f9b63fac00f2016b10873fdcd887d194efddbbd90647c2\",\"phase\":\"final_answer\"}"
+            }
+          ],
+          "api": "openai-responses",
+          "provider": "foundry",
+          "model": "gpt-6-luna",
+          "usage": {
+            "input": 3,
+            "output": 27,
+            "cacheRead": 5230,
+            "cacheWrite": 340,
+            "reasoning": 0,
+            "totalTokens": 5600,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796245311306,
+          "responseId": "resp_0802f9b63fac00f2016b10873f6f8c87d1bdd6fc6aec7bef0a",
+          "rawStopReason": "completed",
+          "durationMs": 858,
+          "thinkingLevel": "off"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 0,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 2
+    },
+    "totalToolCalls": 3,
+    "webFetches": [],
+    "filesRead": [
+      "/tmp/foundry-pi-AGz1hU/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "parseSuccess": true
+}

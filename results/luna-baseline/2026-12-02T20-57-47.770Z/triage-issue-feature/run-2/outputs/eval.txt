@@ -1,0 +1,14 @@
+
+ RUN  v2.1.9 /app
+
+ ❯ evals/triage-issue-feature/EVAL.ts (2 tests | 1 failed) 52ms
+   × triage explains a feature request and next steps in the native issue 42ms
+     → expected false to be true // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  20:58:24
+   Duration  969ms (transform 79ms, setup 0ms, collect 73ms, tests 52ms, environment 0ms, prepare 405ms)
+
+
+{"record":"http://ncrmro-workstation:16500/foundry-evals/eval-9eb1357d-3a8f-4dbd-8543-6aae6e5456b7","model":"gpt-6-luna","thinking":"off","workflow":138,"event":"issues","expectedSkill":"triage-issue","treatment":"baseline","telemetry":{"kind":"pi-session","mode":"triage","promptSha256":"8f744ef0fc14ecd5a9c1ff6705a954559abe526b86a238ea531a4f0daa36c9d4","installedSkills":[],"skillsRead":[],"model":"gpt-6-luna","thinking":"off","elapsed_ms":5310,"turns":3,"toolCalls":2,"toolNames":["read_context","submit_task"],"availableTools":["read_context","submit_task","submit_review","read_candidate","write_candidate","submit_implementation","read"],"success":true,"submitted":true,"expired":false,"usage":{"input":9,"output":518,"cacheRead":4845,"cacheWrite":3185}}}
