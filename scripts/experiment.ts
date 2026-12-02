@@ -277,14 +277,21 @@ export function experiment(
           pr = await createPr();
         }
         let run;
+        let runId: number | undefined;
         for (;;) {
           signal.throwIfAborted();
-          run = (await api(rp + "/actions/runs")).workflow_runs?.find(
-            (r: any) =>
-              d.trigger === "workflow_dispatch"
-                ? ["", "workflow_dispatch"].includes(r.event)
-                : r.event === (d.kind === "review" ? "pull_request" : "issues"),
-          );
+          // Observe the seeded trigger, not later runs caused by the agent.
+          run = (await api(rp + "/actions/runs")).workflow_runs
+            ?.reverse()
+            .find((r: any) =>
+              runId
+                ? r.id === runId
+                : d.trigger === "workflow_dispatch"
+                  ? ["", "workflow_dispatch"].includes(r.event)
+                  : r.event ===
+                    (d.kind === "review" ? "pull_request" : "issues"),
+            );
+          if (run) runId = run.id;
           if (run && ["success", "failure", "cancelled"].includes(run.status))
             break;
           await sleep(1500, undefined, { signal });
