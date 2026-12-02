@@ -13,6 +13,7 @@ import {
   type Agent,
   type ExperimentConfig,
 } from "@vercel/agent-eval";
+import { skills } from "./events.mjs";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -76,7 +77,18 @@ export function experiment(
         });
         const rp = "/repos/" + full;
         const d = JSON.parse(readFileSync(fixture + "/scenario.json", "utf8"));
-        const prompt = readFileSync(fixture + "/PROMPT.md", "utf8");
+        const skill = skills[d.kind as keyof typeof skills];
+        if (
+          readFileSync(fixture + "/PROMPT.md", "utf8").trim() !==
+          `/skill:${skill}`
+        )
+          throw Error(
+            "Eval prompt must invoke the event-selected repository skill",
+          );
+        if (/gpt[-_ ]?[45]/i.test(model))
+          throw Error(
+            "GPT-4/5 models are disabled; configure Luna/Terra or Spark",
+          );
         await api("/orgs/" + env.FORGEJO_ORG + "/repos", {
           name: repo,
           private: true,
@@ -95,10 +107,15 @@ export function experiment(
             "order.js",
             'export const total = q => { if (!Number.isInteger(q) || q <= 0) throw Error("Invalid"); return q * 10; };',
           );
-        const issue = await api(rp + "/issues", {
-          title: d.kind + " example",
-          body: d.issue,
-        });
+        const createIssue = () =>
+          api(rp + "/issues", {
+            title: d.kind + " example",
+            body: d.issue,
+          });
+        let issue =
+          d.kind === "triage" && d.trigger !== "workflow_dispatch"
+            ? undefined
+            : await createIssue();
         let head = (await api(rp + "/branches/main")).commit.id,
           pr;
         if (d.kind === "review") {
@@ -106,67 +123,91 @@ export function experiment(
             new_branch_name: "candidate",
             old_ref_name: head,
           });
-          const contents =
-            d.expected[0] === "block"
-              ? "export const total = q => q * 10;"
-              : "Order preview";
           const path = d.expected[0] === "block" ? "order.js" : "label.txt";
           const existing =
-            d.expected[0] === "block"
-              ? await api(rp + "/contents/order.js")
-              : null;
+            path === "order.js" ? await api(rp + "/contents/order.js") : null;
           await api(
             rp + "/contents/" + path,
             {
               branch: "candidate",
               ...(existing ? { sha: existing.sha } : {}),
-              content: Buffer.from(contents).toString("base64"),
+              content: Buffer.from(
+                existing
+                  ? "export const total = q => q * 10;"
+                  : "Order preview",
+              ).toString("base64"),
               message: "Candidate change",
             },
             existing ? "PUT" : "POST",
           );
-          pr = await api(rp + "/pulls", {
+        }
+        const createPr = () =>
+          api(rp + "/pulls", {
             head: "candidate",
             base: "main",
             title: "Review candidate",
-            body: "## Goal\nReview candidate\n\n## Changes\nCandidate\n\n## Demo\nReview only",
+            body: `## Goal\n${d.issue}\n\n## Changes\nCandidate\n\n## Demo\nReview only`,
           });
-          head = pr.head.sha;
-        }
+        if (d.trigger === "review_requested") pr = await createPr();
+        // A reviewer must be distinct from the PR author, including agent-created PRs.
+        const reviewer = `reviewer-${randomUUID().slice(0, 8)}`;
+        const reviewerPassword = randomUUID() + "Aa1!";
+        await api("/admin/users", {
+          username: reviewer,
+          email: `${reviewer}@example.test`,
+          password: reviewerPassword,
+          must_change_password: false,
+        });
+        await api(
+          rp + "/collaborators/" + reviewer,
+          { permission: "write" },
+          "PUT",
+        );
+        const tokenResponse = await fetch(
+          `${env.FORGEJO_URL}/api/v1/users/${reviewer}/tokens`,
+          {
+            method: "POST",
+            signal,
+            headers: {
+              Authorization:
+                "Basic " +
+                Buffer.from(`${reviewer}:${reviewerPassword}`).toString(
+                  "base64",
+                ),
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name: "review",
+              scopes: ["write:repository", "write:issue"],
+            }),
+          },
+        );
+        if (!tokenResponse.ok) throw Error("Reviewer token setup failed");
+        const reviewToken = ((await tokenResponse.json()) as { sha1: string })
+          .sha1;
         for (const [n, v] of Object.entries({
           MODEL: model,
+          MODEL_API:
+            env[prefix + "_API"] ||
+            (prefix.startsWith("OPENAI")
+              ? "openai-responses"
+              : "openai-completions"),
           MODEL_BASE_URL: url,
           MODEL_API_KEY: key,
           FOUNDRY_TOKEN: token,
+          FOUNDRY_REVIEW_TOKEN: reviewToken,
           THINKING: thinking,
           REASONING_SUPPORTED: env[prefix + "_REASONING_SUPPORTED"] || "false",
         }))
           await api(rp + "/actions/secrets/" + n, { data: v }, "PUT");
-        const task = {
-          kind: d.kind,
-          prompt,
-          issue: issue.number,
-          issueRecord: issue,
-          pr: pr?.number,
-          head,
-          source: d.source,
-          diff: pr
-            ? await (async () => {
-                const r = await fetch(
-                  env.FORGEJO_URL +
-                    "/api/v1" +
-                    rp +
-                    "/pulls/" +
-                    pr.number +
-                    ".diff",
-                  { signal, headers: { Authorization: `token ${token}` } },
-                );
-                if (!r.ok) throw Error("Diff fetch failed");
-                return r.text();
-              })()
-            : undefined,
-        };
-        await put("task.json", JSON.stringify(task));
+        for (const name of Object.values(skills))
+          await put(
+            `.agents/skills/${name}/SKILL.md`,
+            readFileSync(
+              new URL(`.agents/skills/${name}/SKILL.md`, root),
+              "utf8",
+            ),
+          );
         const workflow = readFileSync(
           new URL("workflows/agent.yaml", root),
           "utf8",
@@ -182,13 +223,37 @@ export function experiment(
           )
           .replaceAll("__REPO__", full);
         await put(".forgejo/workflows/agent.yaml", workflow);
-        await api(rp + "/actions/workflows/agent.yaml/dispatches", {
-          ref: "main",
-        });
+        // Trigger real native events after the workflow and skills are installed.
+        if (d.trigger === "workflow_dispatch") {
+          await api(rp + "/actions/workflows/agent.yaml/dispatches", {
+            ref: "main",
+            inputs: { skill, number: String(issue.number) },
+          });
+        } else if (d.trigger === "review_requested") {
+          await api(rp + `/pulls/${pr.number}/requested_reviewers`, {
+            reviewers: [reviewer],
+          });
+        } else if (d.kind === "triage") issue = await createIssue();
+        else if (d.kind === "implement") {
+          const label = await api(rp + "/labels", {
+            name: "implement",
+            color: "0052cc",
+          });
+          await api(rp + `/issues/${issue.number}/labels`, {
+            labels: [label.id],
+          });
+        } else {
+          pr = await createPr();
+        }
         let run;
         for (;;) {
           signal.throwIfAborted();
-          run = (await api(rp + "/actions/runs")).workflow_runs?.[0];
+          run = (await api(rp + "/actions/runs")).workflow_runs?.find(
+            (r: any) =>
+              d.trigger === "workflow_dispatch"
+                ? ["", "workflow_dispatch"].includes(r.event)
+                : r.event === (d.kind === "review" ? "pull_request" : "issues"),
+          );
           if (run && ["success", "failure", "cancelled"].includes(run.status))
             break;
           await sleep(1500, undefined, { signal });
@@ -220,6 +285,8 @@ export function experiment(
           model,
           thinking,
           workflow: run.id,
+          event: run.event,
+          skill,
         });
         return {
           success,
@@ -243,10 +310,13 @@ export function experiment(
     agent: name,
     model: definition.defaultModel,
     evals: [
-      "triage-bug",
-      "implement-validation",
-      "review-defect",
-      "review-clean",
+      "triage-issue-bug",
+      "triage-issue-feature",
+      "triage-issue-manual",
+      "implement-pull-request",
+      "review-pull-request-defect",
+      "review-pull-request-clean",
+      "review-pull-request-requested",
     ],
     runs: 1,
     earlyExit: false,

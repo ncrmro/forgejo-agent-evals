@@ -1,21 +1,38 @@
-# Seeded into each eval repository; __PLACEHOLDERS__ are filled by experiment.ts.
-# The job executes the built image's agent, not a second copy in the repository.
-name: Agent task
+# Installed unchanged except for runner/image/URL settings by the eval adapter.
+# Skills come from the trusted default-branch revision, never a candidate PR.
+name: Agent
 on:
+  issues:
+    types: [opened, reopened, labeled]
+  pull_request_target:
+    types: [opened, reopened, synchronize, review_requested]
   workflow_dispatch:
+    inputs:
+      skill:
+        description: Skill to run
+        required: true
+        type: choice
+        options: [triage-issue, implement-pull-request, review-pull-request]
+      number:
+        description: Issue number for triage/implementation, PR number for review
+        required: true
+        type: string
 jobs:
   task:
     runs-on: __RUNNER_LABEL__
     container: __IMAGE__
     steps:
-      - run: node /app/scripts/agent.mjs
+      - name: Run the event-selected skill with Pi
+        run: node /app/scripts/agent.mjs
         env:
           FORGEJO_URL: __FORGEJO_URL__
-          REPO: __REPO__
-          TASK_REVISION: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
           MODEL: ${{ secrets.MODEL }}
+          MODEL_API: ${{ secrets.MODEL_API }}
           MODEL_BASE_URL: ${{ secrets.MODEL_BASE_URL }}
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
           FORGEJO_TOKEN: ${{ secrets.FOUNDRY_TOKEN }}
+          FORGEJO_REVIEW_TOKEN: ${{ secrets.FOUNDRY_REVIEW_TOKEN }}
           THINKING: ${{ secrets.THINKING }}
           REASONING_SUPPORTED: ${{ secrets.REASONING_SUPPORTED }}
