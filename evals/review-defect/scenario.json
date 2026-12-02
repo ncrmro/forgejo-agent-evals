@@ -2,7 +2,6 @@
   "kind": "review",
   "issue": "Review quantity validation regression.",
   "source": "<html><body>Order preview</body></html>",
-  "patch": "diff --git a/order.js b/order.js\n--- a/order.js\n+++ b/order.js\n@@ -1 +1 @@\n-export const total = q => { if (!Number.isInteger(q) || q <= 0) throw Error(\"Invalid\"); return q * 10; };\n+export const total = q => q * 10;\n",
   "expected": [
     "block"
   ]

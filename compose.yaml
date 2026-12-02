@@ -1,19 +1,8 @@
 name: foundry-template
 services:
-  postgres:
-    image: docker.io/library/postgres:17-alpine
-    environment:
-      POSTGRES_DB: forgejo
-      POSTGRES_USER: forgejo
-      POSTGRES_PASSWORD: local-development
-    volumes: [postgres:/var/lib/postgresql/data]
-    healthcheck:
-      test: [CMD-SHELL, pg_isready -U forgejo]
-      interval: 3s
-      retries: 30
   queue:
     image: docker.io/valkey/valkey:8-alpine
-    command: [valkey-server, --appendonly, 'yes']
+    command: [valkey-server, --appendonly, "yes"]
     volumes: [queue:/data]
   rustfs:
     image: docker.io/rustfs/rustfs:latest
@@ -24,22 +13,18 @@ services:
   forgejo:
     image: codeberg.org/forgejo/forgejo:17.0.2
     depends_on:
-      postgres: {condition: service_healthy}
-      queue: {condition: service_started}
-      rustfs: {condition: service_started}
-    ports: ['${BIND_ADDRESS:-127.0.0.1}:${FORGEJO_PORT:-14000}:3000']
+      queue: { condition: service_started }
+      rustfs: { condition: service_started }
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${FORGEJO_PORT:-14000}:3000"]
     environment:
-      FORGEJO__database__DB_TYPE: postgres
-      FORGEJO__database__HOST: postgres:5432
-      FORGEJO__database__NAME: forgejo
-      FORGEJO__database__USER: forgejo
-      FORGEJO__database__PASSWD: local-development
-      FORGEJO__security__INSTALL_LOCK: 'true'
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__database__PATH: /data/gitea/forgejo.db
+      FORGEJO__security__INSTALL_LOCK: "true"
       FORGEJO__server__ROOT_URL: ${FORGEJO_PUBLIC_URL:-http://localhost:14000}/
       FORGEJO__server__LOCAL_ROOT_URL: http://forgejo:3000/
-      FORGEJO__server__DISABLE_SSH: 'true'
-      FORGEJO__service__DISABLE_REGISTRATION: 'true'
-      FORGEJO__actions__ENABLED: 'true'
+      FORGEJO__server__DISABLE_SSH: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__actions__ENABLED: "true"
       FORGEJO__queue__TYPE: redis
       FORGEJO__queue__CONN_STR: redis://queue:6379/0
       FORGEJO__storage__STORAGE_TYPE: minio
@@ -47,26 +32,17 @@ services:
       FORGEJO__storage__MINIO_ACCESS_KEY_ID: localdevelopment
       FORGEJO__storage__MINIO_SECRET_ACCESS_KEY: local-development-storage
       FORGEJO__storage__MINIO_BUCKET: forgejo
-      FORGEJO__storage__MINIO_USE_SSL: 'false'
+      FORGEJO__storage__MINIO_USE_SSL: "false"
     volumes: [forgejo:/data]
   eval:
-    build:
-      context: .
-      args:
-        HTTP_PROXY: ${BUILD_HTTP_PROXY:-}
-        HTTPS_PROXY: ${BUILD_HTTPS_PROXY:-}
-        ALL_PROXY: ${BUILD_ALL_PROXY:-}
-        NO_PROXY: ${BUILD_NO_PROXY:-*}
-        http_proxy: ${BUILD_HTTP_PROXY:-}
-        https_proxy: ${BUILD_HTTPS_PROXY:-}
-        all_proxy: ${BUILD_ALL_PROXY:-}
-        no_proxy: ${BUILD_NO_PROXY:-*}
-    image: foundry-template:local
+    build: .
+    image: ${FOUNDRY_IMAGE:-foundry-template:local}
     depends_on: [forgejo]
     env_file:
       - path: .env
         required: false
     environment:
+      FOUNDRY_IMAGE: ${FOUNDRY_IMAGE:-foundry-template:local}
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-foundry-template}
       FORGEJO_URL: http://forgejo:3000
       FORGEJO_ACTIONS_URL: http://forgejo:3000
@@ -74,24 +50,30 @@ services:
       FORGEJO_ORG: foundry-evals
       FORGEJO_RUNNER_LABEL: foundry
       FORGEJO_TOKEN_FILE: /state/token
-    ports: ['${BIND_ADDRESS:-127.0.0.1}:${EVAL_PORT:-14001}:3000']
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${EVAL_PORT:-14001}:3000"]
     volumes:
       - state:/state
       - ./results:/app/results
       - ./evals:/app/evals:ro
       - ./experiments:/app/experiments:ro
-      - ./harness:/app/harness:ro
-      - ./runtime:/app/runtime:ro
+      - ./scripts:/app/scripts:ro
+      - ./workflows:/app/workflows:ro
       - ${CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     healthcheck:
-      test: [CMD, node, -e, "fetch('http://localhost:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://localhost:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 5s
       retries: 60
   runner:
     image: data.forgejo.org/forgejo/runner:13.0.0
-    user: '0:0'
+    user: "0:0"
     depends_on:
-      eval: {condition: service_healthy}
+      eval: { condition: service_healthy }
     working_dir: /data
     command: [forgejo-runner, daemon, --config, /state/runner.yaml]
     volumes:
@@ -99,7 +81,6 @@ services:
       - runner:/data
       - ${CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
 volumes:
-  postgres:
   queue:
   rustfs:
   forgejo:

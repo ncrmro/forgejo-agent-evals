@@ -1,2 +1,3 @@
-import {experiment} from '../harness/adapter.js';
-export default experiment('spark-off', 'SPARK', 'off');
+/** Provider and thinking treatment applied to the shared task fixtures. */
+import { experiment } from "../scripts/experiment.js";
+export default experiment("spark-off", "SPARK", "off");

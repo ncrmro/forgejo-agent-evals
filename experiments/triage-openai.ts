@@ -1,2 +1,6 @@
-import {experiment} from '../harness/adapter.js';
-export default {...experiment('triage-openai','OPENAI','off'),evals:['triage-bug']};
+/** Provider and thinking treatment applied to the shared task fixtures. */
+import { experiment } from "../scripts/experiment.js";
+export default {
+  ...experiment("triage-openai", "OPENAI", "off"),
+  evals: ["triage-bug"],
+};

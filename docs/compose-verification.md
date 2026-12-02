@@ -1,5 +1,21 @@
 # Compose verification — 2026-12-02
 
+## SQLite simplification
+
+The current stack has five services: SQLite-backed Forgejo, Valkey, RustFS, runner and eval. The image built successfully without proxy build arguments. The eval container owns initialization and the results UI; four documented scripts replace the docker, harness and runtime script directories. EVAL.ts files are the sole acceptance graders.
+
+A fresh isolated project (`foundry-template-sqlite`) preserves the earlier PostgreSQL instance and its data. This is not a database migration. The first startup failed because `/data/forgejo.db` was not writable; the final configuration uses `/data/gitea/forgejo.db`, whose live header was verified as `SQLite format 3`.
+
+`docker compose exec -T eval pnpm eval run triage-openai --force --ack-failures` passed 1/1 in 13.2 seconds using GPT-4.1 with thinking off. The Actions agent posted Markdown triage on the native issue; both acceptance assertions passed. This run verifies triage only, not implementation or review scenarios.
+
+- [Current eval UI](http://ncrmro-workstation:16501/experiments/triage-openai)
+- [Native issue](http://ncrmro-workstation:16500/foundry-evals/eval-ea5c17d1-3b4e-4e47-8242-cf5d9f7aa869/issues/1)
+- [Actions logs](http://ncrmro-workstation:16500/foundry-evals/eval-ea5c17d1-3b4e-4e47-8242-cf5d9f7aa869/actions)
+
+Run ID: `2026-12-02T18-31-00.036Z`. Restarting eval and repeating `docker compose up -d` succeeded with existing state. The experiment page returned HTTP 200. TypeScript, JavaScript syntax and Git whitespace checks passed. No browser automation was added.
+
+## Earlier PostgreSQL verification (historical)
+
 The template stack was built and started with Docker Compose on the workstation's rootless Podman engine. The six services are PostgreSQL, Valkey, RustFS, Forgejo, runner and eval. The eval container creates the account, organization, API token and runner registration, then serves the agent-eval UI. There is no separate init or UI service, and Playwright is removed.
 
 The workstation uses ports 16400 (Forgejo) and 16401 (eval UI), bound to its Tailscale address. The documented defaults remain 14000 and 14001. An unrelated local service already occupied the default port. The ignored .env selects these bindings and supplies the existing OpenAI credential.

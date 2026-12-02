@@ -50,7 +50,7 @@ The development loop is simple: run a fixed set of tasks, inspect failures in th
 
 ## Run the experiments
 
-Docker Compose owns the local environment. The eval container initializes the Forgejo account and organization, registers the Actions runner, and starts the agent-eval results UI. PostgreSQL, Valkey and RustFS retain repository data and attachments. There is no separate initialization or UI service.
+Docker Compose owns the local environment. The eval container initializes the Forgejo account and organization, registers the Actions runner, and starts the agent-eval results UI. Forgejo stores its SQLite database in its persistent data volume; Valkey provides the queue and RustFS stores attachments. There is no separate initialization or UI service.
 
 ```sh
 cp .env.example .env
@@ -76,16 +76,21 @@ Set `BIND_ADDRESS` and `FORGEJO_PUBLIC_URL` for access from another machine. Def
 
 No host Node installation or browser installation is required. Playwright has been removed. The implementation eval currently checks the linked PR, required sections and changed-file scope; it does not establish UI or functional correctness. Add task-specific functional checks before interpreting it as an implementation-quality benchmark.
 
-Prompts, experiments, graders and runtime source are mounted for local development. Rebuild after changing dependencies or the runtime code executed by Actions: jobs use the prebuilt image and perform no package installation. The eval container and Actions jobs use the same locked dependencies. The UI watches the results directory.
+Prompts, experiments, graders, scripts and the workflow template are mounted for local development. Rebuild after changing dependencies or the agent code executed by Actions: jobs use the prebuilt image and perform no package installation. The eval container and Actions jobs use the same locked dependencies. The UI watches the results directory.
 
 The thinking variants require the corresponding `REASONING_SUPPORTED` setting. Endpoint support still needs verification before reporting thinking comparisons.
 
 ## Where to make changes
 
-- `runtime/task.mjs` connects an agent task to native Forgejo records.
-- `runtime/pi-agent.mjs` defines the agent's tools and instructions.
-- `evals/` defines the tasks and checks their outcomes.
-- `experiments/` defines the model and thinking comparisons.
-- `harness/adapter.ts` connects the remote Actions runs to agent-eval.
+- `scripts/start.mjs` initializes Forgejo and starts the eval UI inside the eval container.
+- `scripts/forgejo.mjs` handles authenticated API calls for the evaluator, agent and assertions.
+- `scripts/experiment.ts` seeds repositories, dispatches Actions and runs each fixture's assertions.
+- `scripts/agent.mjs` runs Pi inside an Actions job and publishes its native result.
+- `workflows/agent.yaml` is the readable workflow template installed into each eval repository.
+- `evals/` defines task inputs and owns acceptance checks; `experiments/` selects model treatments.
+
+Each script documents where it runs, its inputs and its side effects. There are no separate harness, runtime or Docker-script directories. The job uses the image's agent implementation; seeded repositories contain only their task context and workflow, not unused copies of the agent.
+
+SQLite is the default for fresh installations. Existing PostgreSQL data is not migrated by changing Compose settings. Use a distinct `COMPOSE_PROJECT_NAME` with fresh volumes to try this version while retaining an older instance. Set `FOUNDRY_IMAGE` too when running different template versions side by side.
 
 The adapter currently runs Vitest itself and returns its output to agent-eval. Richer transcript ingestion and review-quality grading remain to be added. Implementation is deliberately limited to a small HTML page. These experiments do not yet test independent author/reviewer identities, protected merges or release publication. Container images and provider model versions should also be pinned before publishing reproducible comparisons.
