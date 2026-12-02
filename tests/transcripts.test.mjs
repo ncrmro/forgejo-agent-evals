@@ -87,3 +87,57 @@ test("missing chunks become an explicit partial recovery rather than a fabricate
   const raw = transcriptFromLogs(chunks.slice(1).join("\n"));
   assert.match(raw, /Partial historical recovery/);
 });
+
+test("CLI transport preserves multiline and Unicode text through the upstream parser", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const event = {
+    type: "message_end",
+    message: {
+      role: "user",
+      content: "raw\nJSON \u2028 separator " + "x".repeat(16000),
+    },
+  };
+  const result = spawnSync(process.execPath, ["scripts/transcripts.mjs"], {
+    input: JSON.stringify(event) + "\n",
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0);
+  assert.deepEqual(JSON.parse(transcriptFromLogs(result.stdout)), event);
+  assert.ok(
+    parseTranscript(transcriptFromLogs(result.stdout), "pi-coding-agent").events
+      .length,
+  );
+});
+test("CLI transport marks provider errors and empty output as failures", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const event = {
+    type: "message_end",
+    message: {
+      role: "assistant",
+      content: [],
+      stopReason: "error",
+      errorMessage: "provider failed",
+    },
+  };
+  for (const input of ["", JSON.stringify(event) + "\n"]) {
+    const result = spawnSync(process.execPath, ["scripts/transcripts.mjs"], {
+      input,
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 1);
+  }
+});
+
+test("a recovered CLI provider retry is graded by its final response", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const events = ["error", "stop"].map((stopReason) => ({
+    type: "message_end",
+    message: { role: "assistant", content: [], stopReason },
+  }));
+  const result = spawnSync(process.execPath, ["scripts/transcripts.mjs"], {
+    input: events.map((e) => JSON.stringify(e)).join("\n"),
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0);
+  assert.equal(transcriptFromLogs(result.stdout).split("\n").length, 2);
+});

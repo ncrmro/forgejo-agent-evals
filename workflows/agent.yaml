@@ -23,22 +23,47 @@ on:
         type: string
 jobs:
   task:
-    if: __JOB_CONDITION__
+    if: ${{ (__JOB_CONDITION__) && (github.event_name != 'issues' || github.event.action == 'opened' || github.event.action == 'reopened' || github.event.label.name == 'implement') }}
     runs-on: __RUNNER_LABEL__
     container: __IMAGE__
+    env:
+      FORGEJO_URL: __FORGEJO_URL__
+      REPO: ${{ github.repository }}
+      FORGEJO_TOKEN: ${{ (github.event_name == 'pull_request_target' || github.event.inputs.operation == 'review') && secrets.FOUNDRY_REVIEW_TOKEN || secrets.FOUNDRY_TOKEN }}
+      MODEL: ${{ vars.MODEL }}
+      MODEL_API: ${{ vars.MODEL_API }}
+      MODEL_BASE_URL: ${{ vars.MODEL_BASE_URL }}
+      MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+      THINKING: ${{ vars.THINKING }}
+      REASONING_SUPPORTED: ${{ vars.REASONING_SUPPORTED }}
+      PI_CODING_AGENT_DIR: /tmp/pi
     steps:
-      - name: Handle the raw event with Pi
-        run: node /app/scripts/agent.mjs
-        env:
-          FORGEJO_URL: __FORGEJO_URL__
-          REPO: ${{ github.repository }}
-          EVAL_REPLAY: __EVAL_REPLAY__
-          EVENT_NAME: ${{ github.event_name }}
-          MODEL: ${{ vars.MODEL }}
-          MODEL_API: ${{ vars.MODEL_API }}
-          MODEL_BASE_URL: ${{ vars.MODEL_BASE_URL }}
-          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
-          FORGEJO_TOKEN: ${{ secrets.FOUNDRY_TOKEN }}
-          FORGEJO_REVIEW_TOKEN: ${{ secrets.FOUNDRY_REVIEW_TOKEN }}
-          THINKING: ${{ vars.THINKING }}
-          REASONING_SUPPORTED: ${{ vars.REASONING_SUPPORTED }}
+      - name: Checkout and configure Pi
+        run: |
+          git config --global http.extraHeader "Authorization: token $FORGEJO_TOKEN"
+          git config --global user.name 'Foundry'
+          git config --global user.email 'foundry@example.test'
+          git clone --branch main "$FORGEJO_URL/$REPO.git" repo
+          mkdir -p "$PI_CODING_AGENT_DIR"
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs';
+          const e = process.env;
+          writeFileSync(e.PI_CODING_AGENT_DIR + '/models.json', JSON.stringify({providers: {
+            foundry: {baseUrl: e.MODEL_BASE_URL, api: e.MODEL_API, apiKey: '$MODEL_API_KEY', authHeader: true,
+              models: [{id: e.MODEL, reasoning: e.REASONING_SUPPORTED === 'true', contextWindow: 128000, maxTokens: 16384,
+                compat: {supportsStore: false, supportsDeveloperRole: false, supportsReasoningEffort: e.REASONING_SUPPORTED === 'true'}}]}
+          }}));
+          JS
+      - name: Run Pi on the raw event
+        run: |
+          cd repo
+          event="$GITHUB_EVENT_PATH"
+          if [ "__EVAL_REPLAY__" = true ]; then event=.eval/PROMPT.md; fi
+          set -o pipefail
+          started=$(date +%s%3N)
+          pi_exit=0
+          timeout --signal=TERM --kill-after=10s 240s /app/node_modules/.bin/pi \
+            --offline --approve --mode json --provider foundry --model "$MODEL" \
+            --thinking "$THINKING" < "$event" | node /app/scripts/transcripts.mjs || pi_exit=$?
+          echo "PI_CLI_RESULT $pi_exit $(( $(date +%s%3N) - started ))"
+          exit "$pi_exit"

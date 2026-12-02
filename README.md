@@ -1,6 +1,6 @@
 # Evaluating Forgejo Actions as an Agentic Execution Layer
 
-Run Pi inside Forgejo Actions, then evaluate the issues, pull requests and reviews it produces. Change skills, prompts, models or thinking levels and rerun the same cases with [Vercel agent-eval](https://github.com/vercel-labs/agent-eval).
+Run the normal Pi CLI inside Forgejo Actions, then evaluate the issues, pull requests and reviews it produces. Change skills, prompts, models or thinking levels and rerun the same cases with [Vercel agent-eval](https://github.com/vercel-labs/agent-eval).
 
 ## Run
 
@@ -27,19 +27,28 @@ One workflow handles these events and manual dispatch:
 | Issue labeled `implement` | Implement it and open a PR |
 | PR opened, updated or review requested | Review the current revision |
 
-Pi receives the raw event JSON unchanged. It sees the installed skill descriptions and chooses which files to read. The event gate checks eligibility and permitted operations; it does not select a skill. Manual dispatch takes an operation, record number and user request.
+Pi receives the raw event JSON unchanged. It sees the installed skill descriptions and chooses which files to read. The workflow gates eligible events; it does not select a skill. Pi uses its standard shell and file tools to operate on the checkout and Forgejo API. Manual dispatch takes an operation, record number and user request.
 
-Skills come from `.agents/skills/` on the default branch. Issue and PR content supplies task data. Comments and approvals do not trigger repairs. A separate reviewer identity publishes native PR reviews.
+Skills come from `.agents/skills/` on the default branch. Issue and PR content supplies task data. Comments and approvals do not trigger repairs. Review jobs receive a separate reviewer identity.
 
 This is a local development eval. Transcript text is preserved as-is. Ordinary model settings use Actions variables; only credentials use secrets. Deployment hardening is outside this example.
+
+The Actions step checks out the repository, writes standard Pi provider configuration, then runs:
+
+```sh
+pi --offline --approve --mode json --provider foundry --model "$MODEL" \
+  --thinking "$THINKING" < "$GITHUB_EVENT_PATH"
+```
+
+The workflow limits each invocation to four minutes and transports stdout into Actions logs. There is no SDK session, custom tool set, submission protocol, or publisher: Pi writes files, pushes commits, and calls Forgejo directly. Skills explain the native API operations. Baseline runs receive the same environment context without skills.
 
 ## Compare
 
 ```sh
-docker compose exec eval pnpm eval run luna-baseline --force --ack-failures
-docker compose exec eval pnpm eval run luna-skills --force --ack-failures
-docker compose exec eval pnpm eval run spark-baseline --force --ack-failures
-docker compose exec eval pnpm eval run spark-skills --force --ack-failures
+docker compose exec eval pnpm eval run luna-cli-baseline --force --ack-failures
+docker compose exec eval pnpm eval run luna-cli-skills --force --ack-failures
+docker compose exec eval pnpm eval run spark-cli-baseline --force --ack-failures
+docker compose exec eval pnpm eval run spark-cli-skills --force --ack-failures
 ```
 
 Each model uses seven scenarios and three repetitions per treatment (84 attempts total). Pi thinking is set to off; Spark server defaults may still generate reasoning. Only skill installation differs. `PROMPT.md` contains captured event JSON; replay passes the same bytes in both treatments. Each attempt gets an isolated repository. Graders inspect native records independently of skill-read telemetry.
@@ -56,8 +65,8 @@ Luna, Terra and Spark configurations include off/medium thinking variants. Verif
 - `experiments/`: model, thinking and skill treatments.
 - `scripts/start.mjs`: initialization and eval UI.
 - `scripts/experiment.ts`: scenario setup, triggers and grading.
-- `scripts/agent.mjs`: Pi session and native result publication.
-- `scripts/events.mjs`, `forgejo.mjs`, `transcripts.mjs`: event eligibility, API access and transcript transport.
+- `workflows/AGENTS.md`: shared Forgejo environment context.
+- `scripts/forgejo.mjs`, `transcripts.mjs`: eval API access and CLI transcript transport.
 
 The unmodified viewer reads agent-eval's parsed Pi transcripts. To recover historical logs, run `docker compose exec eval node scripts/recover-transcripts.mjs` against the matching Forgejo instance. Recovery preserves grades and labels incomplete logs.
 
@@ -65,4 +74,4 @@ The unmodified viewer reads agent-eval's parsed Pi transcripts. To recover histo
 
 Implementation checks PR linkage, sections and file scope—not UI behavior. Review checks cover disposition, revision and one known defect. Triage currently requires a literal `Type:` field. Provider failures count in the totals. These checks do not establish general coding quality; semantic grading, functional checks and controlled retry policies are later improvements.
 
-[Luna / Spark results](docs/luna-spark-comparison.md) · [Earlier Luna comparison](docs/discovery-comparison.md) · [Captured inputs](docs/event-inputs.md) · [Transcript verification](docs/transcript-verification.md)
+[Previous SDK harness results](docs/luna-spark-comparison.md) · [Earlier Luna comparison](docs/discovery-comparison.md) · [Captured inputs](docs/event-inputs.md) · [Transcript verification](docs/transcript-verification.md)

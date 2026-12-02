@@ -14,7 +14,11 @@ import {
   type ExperimentConfig,
 } from "@vercel/agent-eval";
 import { transcriptFromLogs } from "./transcripts.mjs";
-import { skills } from "./events.mjs";
+const skills = {
+  triage: "triage-issue",
+  implement: "implement-pull-request",
+  review: "review-pull-request",
+};
 import { readFileSync } from "node:fs";
 import { randomUUID, createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -33,7 +37,7 @@ export function experiment(
     defaultModel:
       process.env[prefix + "_MODEL"] || prefix + "_MODEL (configure)",
     o11yAgentName: "pi-coding-agent",
-    runnerPath: "scripts/agent.mjs",
+    runnerPath: "workflows/agent.yaml",
     getApiKeyEnvVar: () => prefix + "_API_KEY",
     install: () => [],
     configFiles: () => [],
@@ -51,6 +55,7 @@ export function experiment(
       let record = "";
       let telemetry: any = null;
       let transcript: string | undefined;
+      let cliResult: RegExpMatchArray | null = null;
       try {
         const env = process.env,
           token = forgejoToken(env),
@@ -102,6 +107,10 @@ export function experiment(
             message: "Seed " + path,
           });
         await put("index.html", d.source);
+        await put(
+          "AGENTS.md",
+          readFileSync(new URL("workflows/AGENTS.md", root), "utf8"),
+        );
         if (d.kind === "review" && d.expected[0] === "block")
           await put(
             "order.js",
@@ -221,14 +230,14 @@ export function experiment(
           .replaceAll(
             "__JOB_CONDITION__",
             treatment.replay
-              ? "${{ github.event_name == '" +
+              ? "github.event_name == '" +
                   (d.trigger === "workflow_dispatch"
                     ? "workflow_dispatch"
                     : d.kind === "review"
                       ? "pull_request_target"
                       : "issues") +
-                  "' }}"
-              : "${{ true }}",
+                  "'"
+              : "true",
           )
           .replaceAll("__EVAL_REPLAY__", treatment.replay ? "true" : "false")
           .replaceAll("__RUNNER_LABEL__", env.FORGEJO_RUNNER_LABEL || "foundry")
@@ -291,32 +300,62 @@ export function experiment(
           );
           if (!response.ok) throw Error("Actions log fetch failed");
           const log = await response.text();
+          cliResult = log.match(/PI_CLI_RESULT (\d+) (\d+)/);
           const jobTranscript = transcriptFromLogs(log, record + "/actions");
           transcript = transcript
             ? transcript + "\n" + jobTranscript
             : jobTranscript;
-          const encoded = log.match(/PI_EVIDENCE ([A-Za-z0-9+/=]+)/)?.[1];
-          if (encoded)
-            telemetry = JSON.parse(Buffer.from(encoded, "base64").toString());
         }
+        const messages = (transcript || "")
+          .split("\n")
+          .filter(Boolean)
+          .map((line) => JSON.parse(line).message);
+        const first = messages.find((m) => m?.role === "user");
+        const input =
+          typeof first?.content === "string"
+            ? first.content
+            : first?.content
+                ?.filter((c: any) => c.type === "text")
+                .map((c: any) => c.text)
+                .join("");
+        const calls = messages.flatMap((m) =>
+          Array.isArray(m?.content)
+            ? m.content.filter((c: any) => c.type === "toolCall")
+            : [],
+        );
+        telemetry = {
+          kind: "pi-cli",
+          model,
+          thinking,
+          exitCode: cliResult ? Number(cliResult[1]) : null,
+          elapsed_ms: cliResult ? Number(cliResult[2]) : null,
+          promptSha256:
+            input === undefined
+              ? null
+              : createHash("sha256").update(input).digest("hex"),
+          skillsRead: [
+            ...new Set(
+              calls
+                .filter((c) => c.name === "read")
+                .map(
+                  (c) =>
+                    c.arguments?.path?.match(
+                      /skills\/([^/]+)\/SKILL\.md$/,
+                    )?.[1],
+                )
+                .filter(Boolean),
+            ),
+          ],
+          toolNames: calls.map((c) => c.name),
+        };
         if (
           treatment.replay &&
-          telemetry &&
           telemetry.promptSha256 !==
             createHash("sha256").update(prompt).digest("hex")
         )
-          throw Error("Agent did not receive the exact fixture prompt bytes");
+          throw Error("Pi CLI did not receive the exact fixture prompt bytes");
         if (run.status !== "success")
           throw Error("Actions task failed: " + record + "/actions");
-        if (!telemetry)
-          throw Error("Successful job has no Pi input/discovery telemetry");
-        if (
-          telemetry.installedSkills.length > 0 !==
-          (treatment.skills !== false)
-        )
-          throw Error(
-            "Skill installation does not match the assigned treatment",
-          );
         let success = true;
         let testOutput = "";
         try {
