@@ -38,9 +38,11 @@ This is a local development eval. Transcript text is preserved as-is. Ordinary m
 ```sh
 docker compose exec eval pnpm eval run luna-baseline --force --ack-failures
 docker compose exec eval pnpm eval run luna-skills --force --ack-failures
+docker compose exec eval pnpm eval run spark-baseline --force --ack-failures
+docker compose exec eval pnpm eval run spark-skills --force --ack-failures
 ```
 
-Both use Luna, thinking off, seven scenarios and three repetitions. Only skill installation differs. `PROMPT.md` contains captured event JSON; replay passes the same bytes in both treatments. Each attempt gets an isolated repository. Graders inspect native records independently of skill-read telemetry.
+Each model uses seven scenarios and three repetitions per treatment (84 attempts total). Pi thinking is set to off; Spark server defaults may still generate reasoning. Only skill installation differs. `PROMPT.md` contains captured event JSON; replay passes the same bytes in both treatments. Each attempt gets an isolated repository. Graders inspect native records independently of skill-read telemetry.
 
 Live experiments use their actual event files. Replay experiments use the frozen input and limit jobs to its trigger type. Prompts, scripts, skills and graders are mounted for iteration; rebuild after changing the agent code executed by Actions or its dependencies. Use `--force` after changing shared code or skills.
 

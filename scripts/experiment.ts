@@ -71,7 +71,7 @@ export function experiment(
           );
         const signal = AbortSignal.any([
           ...(options.signal ? [options.signal] : []),
-          AbortSignal.timeout(600000),
+          AbortSignal.timeout(3600000),
         ]);
         const full = `${env.FORGEJO_ORG}/${repo}`;
         record = `${env.FORGEJO_PUBLIC_URL || env.FORGEJO_URL}/${full}`;
@@ -390,6 +390,7 @@ export function experiment(
     runs: treatment.runs ?? 1,
     earlyExit: false,
     validation: "none",
-    timeout: 660,
+    // Allow a full batch to queue on the local runner; Pi still has a 4-minute limit.
+    timeout: 3660,
   };
 }
