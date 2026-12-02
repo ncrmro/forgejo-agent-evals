@@ -29,7 +29,7 @@ jobs:
     env:
       FORGEJO_URL: __FORGEJO_URL__
       REPO: ${{ github.repository }}
-      FORGEJO_TOKEN: ${{ (github.event_name == 'pull_request_target' || github.event.inputs.operation == 'review') && secrets.FOUNDRY_REVIEW_TOKEN || secrets.FOUNDRY_TOKEN }}
+      FOUNDRY_TOKEN: ${{ (github.event_name == 'pull_request_target' || github.event.inputs.operation == 'review') && secrets.FOUNDRY_REVIEW_TOKEN || secrets.FOUNDRY_TOKEN }}
       MODEL: ${{ vars.MODEL }}
       MODEL_API: ${{ vars.MODEL_API }}
       MODEL_BASE_URL: ${{ vars.MODEL_BASE_URL }}
@@ -40,7 +40,7 @@ jobs:
     steps:
       - name: Checkout and configure Pi
         run: |
-          git config --global http.extraHeader "Authorization: token $FORGEJO_TOKEN"
+          git config --global http.extraHeader "Authorization: token $FOUNDRY_TOKEN"
           git config --global user.name 'Foundry'
           git config --global user.email 'foundry@example.test'
           git clone --branch main "$FORGEJO_URL/$REPO.git" repo
