@@ -57,6 +57,8 @@ jobs:
       - name: Run Pi on the raw event
         run: |
           cd repo
+          # Override the runner-injected aliases before starting the normal CLI.
+          export FORGEJO_TOKEN="$FOUNDRY_TOKEN" GITHUB_TOKEN="$FOUNDRY_TOKEN"
           event="$GITHUB_EVENT_PATH"
           if [ "__EVAL_REPLAY__" = true ]; then event=.eval/PROMPT.md; fi
           set -o pipefail
