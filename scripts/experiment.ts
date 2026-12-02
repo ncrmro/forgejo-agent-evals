@@ -13,6 +13,7 @@ import {
   type Agent,
   type ExperimentConfig,
 } from "@vercel/agent-eval";
+import { transcriptFromLogs } from "./transcripts.mjs";
 import { skills } from "./events.mjs";
 import { readFileSync } from "node:fs";
 import { randomUUID, createHash } from "node:crypto";
@@ -25,12 +26,13 @@ export function experiment(
   thinking: string,
   treatment: { skills?: boolean; replay?: boolean; runs?: number } = {},
 ): ExperimentConfig {
+  const agentName = `pi-coding-agent/${name}`;
   const definition = {
-    name,
+    name: agentName,
     displayName: `Forgejo Actions / ${name}`,
     defaultModel:
       process.env[prefix + "_MODEL"] || prefix + "_MODEL (configure)",
-    o11yAgentName: "pi",
+    o11yAgentName: "pi-coding-agent",
     runnerPath: "scripts/agent.mjs",
     getApiKeyEnvVar: () => prefix + "_API_KEY",
     install: () => [],
@@ -38,7 +40,7 @@ export function experiment(
     authEnv: () => ({}),
   } satisfies Agent["definition"];
   registerAgent({
-    name,
+    name: agentName,
     displayName: definition.displayName,
     definition,
     getDefaultModel: () => definition.defaultModel,
@@ -48,6 +50,7 @@ export function experiment(
       const repo = `eval-${randomUUID()}`;
       let record = "";
       let telemetry: any = null;
+      let transcript: string | undefined;
       try {
         const env = process.env,
           token = forgejoToken(env),
@@ -285,6 +288,10 @@ export function experiment(
           );
           if (!response.ok) throw Error("Actions log fetch failed");
           const log = await response.text();
+          const jobTranscript = transcriptFromLogs(log, record + "/actions");
+          transcript = transcript
+            ? transcript + "\n" + jobTranscript
+            : jobTranscript;
           const encoded = log.match(/PI_EVIDENCE ([A-Za-z0-9+/=]+)/)?.[1];
           if (encoded)
             telemetry = JSON.parse(Buffer.from(encoded, "base64").toString());
@@ -339,6 +346,7 @@ export function experiment(
         });
         return {
           success,
+          transcript,
           output,
           duration: Date.now() - started,
           testResult: { success, output: testOutput + "\n" + output },
@@ -347,6 +355,12 @@ export function experiment(
         console.error("Scenario failed:", String(e));
         return {
           success: false,
+          transcript:
+            transcript ||
+            transcriptFromLogs(
+              `Adapter failed before a Pi transcript was available: ${String(e)}`,
+              record || "evaluation setup",
+            ),
           error: String(e),
           output: JSON.stringify({ record, telemetry }),
           duration: Date.now() - started,
@@ -359,7 +373,7 @@ export function experiment(
     },
   });
   return {
-    agent: name,
+    agent: agentName,
     model: definition.defaultModel,
     evals: [
       "triage-issue-bug",

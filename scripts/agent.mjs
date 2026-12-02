@@ -4,6 +4,7 @@
  * PR review. Inputs are REPO, GITHUB_EVENT_PATH, Forgejo credentials and model
  * settings. Runs from the built image; never initializes infrastructure.
  */
+import { encodeTranscriptEvent } from "./transcripts.mjs";
 import { routeEvent } from "./events.mjs";
 import { createForgejo, forgejoToken } from "./forgejo.mjs";
 import {
@@ -50,6 +51,7 @@ async function runPi({
     answer,
     success = false;
   const toolNames = [];
+  let transcriptSequence = 0;
   const skillsRead = [];
   const log = (value) => {
     if (env.PI_LOG_TRANSCRIPT !== "1") return;
@@ -295,6 +297,14 @@ async function runPi({
       }),
     }));
     session.subscribe((event) => {
+      if (event.type === "message_end") {
+        for (const line of encodeTranscriptEvent(event, transcriptSequence++, [
+          env.MODEL_API_KEY,
+          env.FORGEJO_TOKEN,
+          env.FORGEJO_REVIEW_TOKEN,
+        ]))
+          console.log(line);
+      }
       if (
         event.type === "message_update" &&
         event.assistantMessageEvent?.type === "text_delta"

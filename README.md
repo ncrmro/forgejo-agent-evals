@@ -93,7 +93,7 @@ Each script documents where it runs, its inputs and its side effects. There are 
 
 SQLite is the default for fresh installations. Existing PostgreSQL data is not migrated by changing Compose settings. Use a distinct `COMPOSE_PROJECT_NAME` with fresh volumes to try this version while retaining an older instance. Set `FOUNDRY_IMAGE` too when running different template versions side by side.
 
-The adapter currently runs Vitest itself and returns its output to agent-eval. Richer transcript ingestion and review-quality grading remain to be added. Implementation is deliberately limited to a small HTML page. The evaluator provisions a separate reviewer identity so native reviews cannot approve their own author. Protected merges and release publication remain outside this example. Container images and provider model versions should also be pinned before publishing reproducible comparisons.
+The adapter currently runs Vitest itself and returns its output to agent-eval. Pi transcripts are exported through agent-eval's supported transcript interface; richer review-quality grading remains to be added. Implementation is deliberately limited to a small HTML page. The evaluator provisions a separate reviewer identity so native reviews cannot approve their own author. Protected merges and release publication remain outside this example. Container images and provider model versions should also be pinned before publishing reproducible comparisons.
 
 ## Baseline versus skill discovery
 
@@ -113,3 +113,17 @@ Use `--force` after changing shared skills or system prompts. Passing the old ex
 The workflow needs `FOUNDRY_TOKEN` for author operations and `FOUNDRY_REVIEW_TOKEN` for a separate reviewer. The adapter provisions these automatically. It accounts for Forgejo 17 representing target-PR runs as `pull_request` and manual runs with an empty event field in the runs API.
 
 See [the captured event sources](docs/event-inputs.md) and [the measured Luna comparison](docs/discovery-comparison.md). The earlier event-skills-verification.md records explicit invocation and is historical; it is not discovery evidence.
+
+## Run transcripts
+
+The Actions harness emits redacted, chunked Pi `message_end` events. The adapter returns their JSONL through `AgentRunResult.transcript` and registers a `pi-coding-agent/...` agent name so agent-eval selects its existing Pi parser. The unmodified viewer then reads the framework-generated `transcript.json`, including prompts, tool calls, results and errors. Both successful and failed jobs retain available transcript content.
+
+For historical runs without native message events, recover their retained Actions logs:
+
+```sh
+docker compose exec eval node scripts/recover-transcripts.mjs
+```
+
+Recovery uses the configured Forgejo URL, public origin and token. Run separately with the matching credentials for any older instance. It preserves existing transcripts and grading outcomes, and lists unavailable logs. Legacy recoveries are explicitly labeled partial: message boundaries and accurate turn/tool statistics cannot be reconstructed from console text. These are internal eval result files, not separate published Forgejo evidence attachments.
+
+See [transcript verification](docs/transcript-verification.md) for the recovered run and fresh Luna run checked in a real browser.
