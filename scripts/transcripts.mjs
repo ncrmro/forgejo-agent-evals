@@ -1,12 +1,8 @@
-/** Bridge Pi message events and retained Actions logs to agent-eval's public Pi
- * transcript parser. No viewer patches. Chunked base64 survives runner line
- * limits and secret masking; credentials are redacted before encoding.
+/** Local eval: preserve transcript text as-is. Revisit credential handling before deployment.
+ * Chunking keeps native Pi events intact in Actions logs.
  */
-export function encodeTranscriptEvent(event, sequence, secrets = []) {
-  let json = JSON.stringify(event);
-  for (const secret of secrets.filter(Boolean))
-    json = json.split(secret).join("[REDACTED]");
-  const encoded = Buffer.from(json).toString("base64");
+export function encodeTranscriptEvent(event, sequence) {
+  const encoded = Buffer.from(JSON.stringify(event)).toString("base64");
   const chunks = encoded.match(/.{1,4096}/g) || [];
   return chunks.map(
     (chunk, i) =>
@@ -53,7 +49,7 @@ export function transcriptFromLogs(log, source = "Forgejo Actions") {
       type: "message_end",
       message: { role, content: [{ type: "text", text }] },
     });
-  const notice = `RECOVERED ACTIONS LOG — ${source}\nThis is a partial historical recovery, not a complete original Pi transcript. Original message boundaries, usage and missing/redacted content cannot be reconstructed. The log below is retained evidence, not a new agent response.`;
+  const notice = `RECOVERED ACTIONS LOG — ${source}\nPartial historical recovery. Original message boundaries and missing/redacted content are unavailable.`;
   const retained = log
     .split("\n")
     .filter((line) => !/PI_TRANSCRIPT |PI_EVIDENCE |EVENT_INPUT /.test(line))

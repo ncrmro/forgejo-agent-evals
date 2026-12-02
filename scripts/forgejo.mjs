@@ -1,8 +1,4 @@
-/**
- * Shared Forgejo HTTP client. Handles empty successful responses, authentication
- * and request cancellation. Does not log tokens or response bodies, mutate global
- * environment variables, initialize services, or decide evaluation outcomes.
- */
+/** Shared Forgejo client with authentication, cancellation, and empty-response handling. */
 import { readFileSync } from "node:fs";
 /** Load the token from initialization's private file or the Actions environment. */
 export function forgejoToken(env = process.env) {

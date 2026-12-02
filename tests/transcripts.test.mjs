@@ -1,4 +1,4 @@
-/** Exercise the real upstream parser, including redaction and truncated logs. */
+/** Exercise the real upstream parser, including verbatim content and truncated logs. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseTranscript } from "@vercel/agent-eval";
@@ -6,7 +6,7 @@ import {
   encodeTranscriptEvent,
   transcriptFromLogs,
 } from "../scripts/transcripts.mjs";
-test("native Pi messages survive chunking, timestamps and credential redaction", () => {
+test("native Pi messages survive chunking, timestamps without altering text", () => {
   const events = [
     {
       type: "message_end",
@@ -42,11 +42,15 @@ test("native Pi messages survive chunking, timestamps and credential redaction",
     },
   ];
   const log = events
-    .flatMap((e, i) => encodeTranscriptEvent(e, i, ["secret-key"]))
+    .flatMap((e, i) => encodeTranscriptEvent(e, i))
     .map((l) => "2026-12-02T00:00:00Z " + l)
     .join("\n");
   const raw = transcriptFromLogs(log);
-  assert.ok(!raw.includes("secret-key"));
+  assert.ok(raw.includes("secret-key"));
+  assert.deepEqual(
+    raw.split("\n").map((line) => JSON.parse(line)),
+    events,
+  );
   const parsed = parseTranscript(raw, "pi-coding-agent/triage-luna");
   assert.equal(parsed.parseSuccess, true);
   assert.equal(parsed.summary.totalToolCalls, 1);
@@ -67,7 +71,7 @@ test("legacy recovery labels the source and preserves recorded output", () => {
   const parsed = parseTranscript(raw, "pi-coding-agent");
   assert.ok(
     parsed.events.some((e) =>
-      e.content?.includes("partial historical recovery"),
+      e.content?.includes("Partial historical recovery"),
     ),
   );
   assert.ok(parsed.events.some((e) => e.content?.includes("provider timeout")));
@@ -81,5 +85,5 @@ test("missing chunks become an explicit partial recovery rather than a fabricate
     0,
   );
   const raw = transcriptFromLogs(chunks.slice(1).join("\n"));
-  assert.match(raw, /partial historical recovery/);
+  assert.match(raw, /Partial historical recovery/);
 });

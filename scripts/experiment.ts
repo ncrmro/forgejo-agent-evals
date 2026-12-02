@@ -185,7 +185,8 @@ export function experiment(
         if (!tokenResponse.ok) throw Error("Reviewer token setup failed");
         const reviewToken = ((await tokenResponse.json()) as { sha1: string })
           .sha1;
-        for (const [n, v] of Object.entries({
+        // Ordinary settings are variables so Actions does not mask words like "off" and "true".
+        for (const [name, value] of Object.entries({
           MODEL: model,
           MODEL_API:
             env[prefix + "_API"] ||
@@ -193,13 +194,16 @@ export function experiment(
               ? "openai-responses"
               : "openai-completions"),
           MODEL_BASE_URL: url,
-          MODEL_API_KEY: key,
-          FOUNDRY_TOKEN: token,
-          FOUNDRY_REVIEW_TOKEN: reviewToken,
           THINKING: thinking,
           REASONING_SUPPORTED: env[prefix + "_REASONING_SUPPORTED"] || "false",
         }))
-          await api(rp + "/actions/secrets/" + n, { data: v }, "PUT");
+          await api(rp + "/actions/variables/" + name, { value });
+        for (const [name, value] of Object.entries({
+          MODEL_API_KEY: key,
+          FOUNDRY_TOKEN: token,
+          FOUNDRY_REVIEW_TOKEN: reviewToken,
+        }))
+          await api(rp + "/actions/secrets/" + name, { data: value }, "PUT");
         if (treatment.skills !== false)
           for (const name of Object.values(skills))
             await put(
@@ -235,8 +239,7 @@ export function experiment(
           .replaceAll(
             "__FORGEJO_URL__",
             env.FORGEJO_ACTIONS_URL || env.FORGEJO_URL!,
-          )
-          .replaceAll("__REPO__", full);
+          );
         await put(".forgejo/workflows/agent.yaml", workflow);
         // Trigger real native events after the workflow and skills are installed.
         if (d.trigger === "workflow_dispatch") {

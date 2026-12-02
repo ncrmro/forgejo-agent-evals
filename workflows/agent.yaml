@@ -34,11 +34,11 @@ jobs:
           REPO: ${{ github.repository }}
           EVAL_REPLAY: __EVAL_REPLAY__
           EVENT_NAME: ${{ github.event_name }}
-          MODEL: ${{ secrets.MODEL }}
-          MODEL_API: ${{ secrets.MODEL_API }}
-          MODEL_BASE_URL: ${{ secrets.MODEL_BASE_URL }}
+          MODEL: ${{ vars.MODEL }}
+          MODEL_API: ${{ vars.MODEL_API }}
+          MODEL_BASE_URL: ${{ vars.MODEL_BASE_URL }}
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
           FORGEJO_TOKEN: ${{ secrets.FOUNDRY_TOKEN }}
           FORGEJO_REVIEW_TOKEN: ${{ secrets.FOUNDRY_REVIEW_TOKEN }}
-          THINKING: ${{ secrets.THINKING }}
-          REASONING_SUPPORTED: ${{ secrets.REASONING_SUPPORTED }}
+          THINKING: ${{ vars.THINKING }}
+          REASONING_SUPPORTED: ${{ vars.REASONING_SUPPORTED }}

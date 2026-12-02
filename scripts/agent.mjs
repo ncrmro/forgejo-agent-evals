@@ -29,7 +29,7 @@ import { join as piJoin } from "node:path";
 /**
  * Run a bounded Pi session. Tools read supplied context and edit candidate HTML
  * in memory; they do not expose the Forgejo token, shell or filesystem. Emits
- * redacted, prefixed logs for Actions and returns a validated tool submission.
+ * prefixed logs for Actions and returns a validated tool submission.
  */
 async function runPi({
   mode,
@@ -54,16 +54,9 @@ async function runPi({
   let transcriptSequence = 0;
   const skillsRead = [];
   const log = (value) => {
-    if (env.PI_LOG_TRANSCRIPT !== "1") return;
-    let line =
+    const line =
       typeof value === "string" ? value : JSON.stringify(value, null, 2);
-    for (const key of [
-      "MODEL_API_KEY",
-      "FORGEJO_TOKEN",
-      "FORGEJO_REVIEW_TOKEN",
-    ])
-      if (env[key]) line = line.split(env[key]).join("[REDACTED]");
-    // Prefix every line so untrusted model/source text cannot emit runner commands.
+    // Keep log text separate from Actions workflow commands.
     console.log(
       line
         .split("\n")
@@ -298,11 +291,7 @@ async function runPi({
     }));
     session.subscribe((event) => {
       if (event.type === "message_end") {
-        for (const line of encodeTranscriptEvent(event, transcriptSequence++, [
-          env.MODEL_API_KEY,
-          env.FORGEJO_TOKEN,
-          env.FORGEJO_REVIEW_TOKEN,
-        ]))
+        for (const line of encodeTranscriptEvent(event, transcriptSequence++))
           console.log(line);
       }
       if (
@@ -325,21 +314,13 @@ async function runPi({
       expired = true;
       void session.abort();
     }, timeoutMs);
-    const promptSha256 = createHash("sha256").update(rawEvent).digest("hex");
-    console.log(
-      "EVENT_INPUT " +
-        JSON.stringify({
-          sha256: promptSha256,
-          base64: Buffer.from(rawEvent).toString("base64"),
-        }),
-    );
     await session.prompt(rawEvent);
     if (expired) throw new Error("Pi session deadline exceeded");
     const last = session.messages.filter((m) => m.role === "assistant").at(-1);
     if (last?.stopReason === "error" || last?.stopReason === "aborted") {
       log(last.errorMessage || last.stopReason);
       throw new Error(
-        `Pi session ${last.stopReason}; see redacted provider error above`,
+        `Pi session ${last.stopReason}; see provider error above`,
       );
     }
     if (!answer)
@@ -473,8 +454,6 @@ const answer = await runPi({
   source: context.source,
   rawEvent,
   installedSkills,
-  env: { ...e, PI_LOG_TRANSCRIPT: "1" },
-  timeoutMs: 240000,
 });
 if (answer.kind !== mode)
   throw Error(
