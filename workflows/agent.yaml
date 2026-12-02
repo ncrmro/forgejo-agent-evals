@@ -8,25 +8,31 @@ on:
     types: [opened, reopened, synchronize, review_requested]
   workflow_dispatch:
     inputs:
-      skill:
-        description: Skill to run
+      operation:
+        description: Repository operation
         required: true
         type: choice
-        options: [triage-issue, implement-pull-request, review-pull-request]
+        options: [triage, implement, review]
+      request:
+        description: Describe what you want done
+        required: true
+        type: string
       number:
         description: Issue number for triage/implementation, PR number for review
         required: true
         type: string
 jobs:
   task:
+    if: __JOB_CONDITION__
     runs-on: __RUNNER_LABEL__
     container: __IMAGE__
     steps:
-      - name: Run the event-selected skill with Pi
+      - name: Handle the raw event with Pi
         run: node /app/scripts/agent.mjs
         env:
           FORGEJO_URL: __FORGEJO_URL__
           REPO: ${{ github.repository }}
+          EVAL_REPLAY: __EVAL_REPLAY__
           EVENT_NAME: ${{ github.event_name }}
           MODEL: ${{ secrets.MODEL }}
           MODEL_API: ${{ secrets.MODEL_API }}

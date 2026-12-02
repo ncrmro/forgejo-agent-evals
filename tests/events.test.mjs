@@ -6,8 +6,8 @@ test("new issues route to triage regardless of bug/feature wording", () => {
   for (const body of ["Bug: negative totals", "Feature: add reset"])
     assert.equal(
       routeEvent("issues", { action: "opened", issue: { number: 1, body } })
-        .skill,
-      "triage-issue",
+        .mode,
+      "triage",
     );
 });
 test("implementation requires the implement label, not positive comments or unrelated labels", () => {
@@ -16,8 +16,8 @@ test("implementation requires the implement label, not positive comments or unre
       action: "labeled",
       label: { name: "implement" },
       issue: { number: 1 },
-    }).skill,
-    "implement-pull-request",
+    }).mode,
+    "implement",
   );
   assert.equal(
     routeEvent("issues", {
@@ -53,28 +53,25 @@ test("PR opens, pushes and explicit review requests select review, never impleme
   ])
     assert.equal(
       routeEvent("pull_request_target", { action, pull_request: { number: 2 } })
-        .skill,
-      "review-pull-request",
+        .mode,
+      "review",
     );
 });
-test("manual dispatch uses the same skills and rejects unknown skills and invalid targets", () => {
-  for (const skill of [
-    "triage-issue",
-    "implement-pull-request",
-    "review-pull-request",
-  ])
+test("manual dispatch accepts operations and rejects unknown operations and invalid targets", () => {
+  for (const operation of ["triage", "implement", "review"])
     assert.equal(
-      routeEvent("workflow_dispatch", { inputs: { skill, number: "2" } }).skill,
-      skill,
+      routeEvent("workflow_dispatch", { inputs: { operation, number: "2" } })
+        .mode,
+      operation,
     );
   assert.throws(() =>
     routeEvent("workflow_dispatch", {
-      inputs: { skill: "shell", number: "1" },
+      inputs: { operation: "shell", number: "1" },
     }),
   );
   assert.throws(() =>
     routeEvent("workflow_dispatch", {
-      inputs: { skill: "triage-issue", number: "-1" },
+      inputs: { operation: "triage", number: "-1" },
     }),
   );
 });

@@ -15,7 +15,7 @@ import {
 } from "@vercel/agent-eval";
 import { skills } from "./events.mjs";
 import { readFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 const root = new URL("../", import.meta.url);
 /** Register one provider/thinking treatment. Fixtures own acceptance assertions. */
@@ -23,6 +23,7 @@ export function experiment(
   name: string,
   prefix: string,
   thinking: string,
+  treatment: { skills?: boolean; replay?: boolean; runs?: number } = {},
 ): ExperimentConfig {
   const definition = {
     name,
@@ -46,6 +47,7 @@ export function experiment(
       const started = Date.now();
       const repo = `eval-${randomUUID()}`;
       let record = "";
+      let telemetry: any = null;
       try {
         const env = process.env,
           token = forgejoToken(env),
@@ -66,7 +68,7 @@ export function experiment(
           );
         const signal = AbortSignal.any([
           ...(options.signal ? [options.signal] : []),
-          AbortSignal.timeout(300000),
+          AbortSignal.timeout(600000),
         ]);
         const full = `${env.FORGEJO_ORG}/${repo}`;
         record = `${env.FORGEJO_PUBLIC_URL || env.FORGEJO_URL}/${full}`;
@@ -78,13 +80,8 @@ export function experiment(
         const rp = "/repos/" + full;
         const d = JSON.parse(readFileSync(fixture + "/scenario.json", "utf8"));
         const skill = skills[d.kind as keyof typeof skills];
-        if (
-          readFileSync(fixture + "/PROMPT.md", "utf8").trim() !==
-          `/skill:${skill}`
-        )
-          throw Error(
-            "Eval prompt must invoke the event-selected repository skill",
-          );
+        const prompt = readFileSync(fixture + "/PROMPT.md", "utf8");
+        if (treatment.replay) JSON.parse(prompt);
         if (/gpt[-_ ]?[45]/i.test(model))
           throw Error(
             "GPT-4/5 models are disabled; configure Luna/Terra or Spark",
@@ -200,18 +197,33 @@ export function experiment(
           REASONING_SUPPORTED: env[prefix + "_REASONING_SUPPORTED"] || "false",
         }))
           await api(rp + "/actions/secrets/" + n, { data: v }, "PUT");
-        for (const name of Object.values(skills))
-          await put(
-            `.agents/skills/${name}/SKILL.md`,
-            readFileSync(
-              new URL(`.agents/skills/${name}/SKILL.md`, root),
-              "utf8",
-            ),
-          );
+        if (treatment.skills !== false)
+          for (const name of Object.values(skills))
+            await put(
+              `.agents/skills/${name}/SKILL.md`,
+              readFileSync(
+                new URL(`.agents/skills/${name}/SKILL.md`, root),
+                "utf8",
+              ),
+            );
+        if (treatment.replay) await put(".eval/PROMPT.md", prompt);
         const workflow = readFileSync(
           new URL("workflows/agent.yaml", root),
           "utf8",
         )
+          .replaceAll(
+            "__JOB_CONDITION__",
+            treatment.replay
+              ? "${{ github.event_name == '" +
+                  (d.trigger === "workflow_dispatch"
+                    ? "workflow_dispatch"
+                    : d.kind === "review"
+                      ? "pull_request_target"
+                      : "issues") +
+                  "' }}"
+              : "${{ true }}",
+          )
+          .replaceAll("__EVAL_REPLAY__", treatment.replay ? "true" : "false")
           .replaceAll("__RUNNER_LABEL__", env.FORGEJO_RUNNER_LABEL || "foundry")
           .replaceAll(
             "__IMAGE__",
@@ -227,7 +239,11 @@ export function experiment(
         if (d.trigger === "workflow_dispatch") {
           await api(rp + "/actions/workflows/agent.yaml/dispatches", {
             ref: "main",
-            inputs: { skill, number: String(issue.number) },
+            inputs: {
+              operation: d.kind,
+              request: "Triage this issue and recommend next steps.",
+              number: String(issue.number),
+            },
           });
         } else if (d.trigger === "review_requested") {
           await api(rp + `/pulls/${pr.number}/requested_reviewers`, {
@@ -258,8 +274,39 @@ export function experiment(
             break;
           await sleep(1500, undefined, { signal });
         }
+        const jobs = await api(rp + `/actions/runs/${run.id}/jobs`);
+        for (const job of jobs) {
+          const response = await fetch(
+            env.FORGEJO_URL + "/api/v1" + rp + `/actions/jobs/${job.id}/logs`,
+            {
+              signal,
+              headers: { Authorization: `token ${token}` },
+            },
+          );
+          if (!response.ok) throw Error("Actions log fetch failed");
+          const log = await response.text();
+          const encoded = log.match(/PI_EVIDENCE ([A-Za-z0-9+/=]+)/)?.[1];
+          if (encoded)
+            telemetry = JSON.parse(Buffer.from(encoded, "base64").toString());
+        }
+        if (
+          treatment.replay &&
+          telemetry &&
+          telemetry.promptSha256 !==
+            createHash("sha256").update(prompt).digest("hex")
+        )
+          throw Error("Agent did not receive the exact fixture prompt bytes");
         if (run.status !== "success")
           throw Error("Actions task failed: " + record + "/actions");
+        if (!telemetry)
+          throw Error("Successful job has no Pi input/discovery telemetry");
+        if (
+          telemetry.installedSkills.length > 0 !==
+          (treatment.skills !== false)
+        )
+          throw Error(
+            "Skill installation does not match the assigned treatment",
+          );
         let success = true;
         let testOutput = "";
         try {
@@ -286,7 +333,9 @@ export function experiment(
           thinking,
           workflow: run.id,
           event: run.event,
-          skill,
+          expectedSkill: skill,
+          treatment: treatment.skills === false ? "baseline" : "skills",
+          telemetry,
         });
         return {
           success,
@@ -299,9 +348,12 @@ export function experiment(
         return {
           success: false,
           error: String(e),
-          output: record,
+          output: JSON.stringify({ record, telemetry }),
           duration: Date.now() - started,
-          testResult: { success: false, output: String(e) },
+          testResult: {
+            success: false,
+            output: String(e) + "\n" + JSON.stringify({ record, telemetry }),
+          },
         };
       }
     },
@@ -318,9 +370,9 @@ export function experiment(
       "review-pull-request-clean",
       "review-pull-request-requested",
     ],
-    runs: 1,
+    runs: treatment.runs ?? 1,
     earlyExit: false,
     validation: "none",
-    timeout: 330,
+    timeout: 660,
   };
 }

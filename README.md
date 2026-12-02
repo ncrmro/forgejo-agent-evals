@@ -10,18 +10,13 @@ An issue can become a task for an agent. A review request can become a review jo
 
 The workflow supplies the context and starts Pi. Pi runs the model and its tools. The surrounding code publishes the result back to Forgejo as an issue comment, a pull request or a native review. Its text and tool activity appear in the Actions logs.
 
-One workflow, `workflows/agent.yaml`, handles both repository events and manual dispatch:
+One workflow, `workflows/agent.yaml`, handles issue opens, the `implement` issue label, PR opens/updates/review requests, and manual dispatch. The event gate only checks eligibility, selects credentials and identifies the native record; it never chooses a skill.
 
-| Trigger | Skill | Native result |
-| --- | --- | --- |
-| Issue opened or reopened | `triage-issue` | Bug/feature/question classification and next steps |
-| Add the `implement` label to an issue | `implement-pull-request` | A PR linked to the issue |
-| PR opened, updated, reopened, or review requested | `review-pull-request` | A review of the exact head revision |
-| Manual dispatch with `skill` and `number` | The selected skill | The same result as the event route |
+Live Actions pass the exact UTF-8 contents of `GITHUB_EVENT_PATH` to `session.prompt`, without parsing and reserializing the prompt, wrapping it in prose, or adding `/skill:`. The model interprets the event. A shared system prompt defines the repository's event conventions and tool boundaries.
 
-The workflow uses `pull_request_target` and runs the image's harness without checking out or executing PR code. It loads the chosen `.agents/skills/<name>/SKILL.md` from an immutable default-branch revision. Pi receives only `/skill:<name>`; native issue/PR content is supplied as task data through `read_context`. The default branch is the trusted source of workflow and skill instructions.
+All tasks expose the same tools. Pi discovers every installed `.agents/skills/*/SKILL.md` using its supported skill loader. Its standard catalog contains names and descriptions; a bounded `read` tool lets the agent read a chosen skill. Skill contents are never preloaded into the request. The skill directory is copied from a trusted default-branch revision, not the candidate PR or a user's issue body. The model's submitted operation must match the eligible event before anything is published.
 
-Applying `implement` is the explicit handoff from triage to implementation. A triage comment, approval, or positive review does not start repairs. Review-request events select review, not implementation. Repeated explicit dispatches are separate runs and can produce another comment or PR; automatic deduplication is a later improvement.
+Manual dispatch takes an operation, native record number, and natural-language request. It does not take a skill name. Positive comments and approvals do not trigger repairs.
 
 ## Three tasks to start with
 
@@ -37,7 +32,7 @@ The issue, PR and review are the records a person reads. The eval checks those r
 
 [Vercel's agent-eval](https://github.com/vercel-labs/agent-eval) provides experiment discovery, run results and a playground for inspecting them.
 
-Each fixture in `evals/` contains a one-line skill invocation, starting scenario and `EVAL.ts` assertions. Shared task instructions live in `.agents/skills/`; expected outcomes stay in the evaluator. Each configuration in `experiments/` chooses a provider and thinking setting. The Forgejo adapter creates a private repository, installs the skills and workflow, triggers the native issue/label/PR event, waits for its matching workflow to complete and runs the assertions against the native records. Repositories remain available for inspection afterward.
+Each fixture in `evals/` contains a frozen raw Forgejo event in `PROMPT.md`, starting scenario and `EVAL.ts` assertions. Shared task instructions live in `.agents/skills/`; expected outcomes stay in the evaluator. Each configuration in `experiments/` chooses a provider and thinking setting. The Forgejo adapter creates a private repository, installs the skills and workflow, triggers the native issue/label/PR event, waits for its matching workflow to complete and runs the assertions against the native records. Repositories remain available for inspection afterward.
 
 The initial comparison matrix contains:
 
@@ -100,8 +95,21 @@ SQLite is the default for fresh installations. Existing PostgreSQL data is not m
 
 The adapter currently runs Vitest itself and returns its output to agent-eval. Richer transcript ingestion and review-quality grading remain to be added. Implementation is deliberately limited to a small HTML page. The evaluator provisions a separate reviewer identity so native reviews cannot approve their own author. Protected merges and release publication remain outside this example. Container images and provider model versions should also be pinned before publishing reproducible comparisons.
 
-The installed Pi version expands `/skill:name` through its native skill loader. GPT-4/5 model selections are rejected before inference. Luna/Terra identifiers were discovered from the configured OpenAI models endpoint; thinking support still requires an explicit verified setting. Routing tests run with `node --test tests/events.test.mjs`.
+## Baseline versus skill discovery
 
-Use `--force` when changing shared skills or the system prompt: fixture fingerprints alone do not identify every shared dependency. Named experiments define the model and thinking treatment; all run the same seven cases, including manual dispatch and explicit review requests. The workflow needs `FOUNDRY_TOKEN` for author operations and `FOUNDRY_REVIEW_TOKEN` for a distinct reviewer with access to the repository. The eval adapter provisions these automatically.
+```sh
+docker compose exec eval pnpm eval run luna-baseline --force --ack-failures
+docker compose exec eval pnpm eval run luna-skills --force --ack-failures
+```
 
-Event names follow the [Forgejo Actions reference](https://forgejo.org/docs/v17.0/user/actions/reference/). Forgejo 17 reports target-PR runs as `pull_request` and manual runs with an empty event field in the runs API; the adapter accounts for those representations while the job reads the actual event payload.
+Both experiments use Luna (`gpt-6-luna`), thinking off, the same tools, shared system prompt, seven scenarios, and three repetitions. Baseline repositories have no skills installed. Treatment repositories contain all three skills; the agent decides whether and which to read. The graders are identical and do not reward reading a skill.
+
+Live events have changing repository IDs, timestamps and SHAs. For controlled comparisons, `PROMPT.md` stores an actual captured event file. The evaluator installs it as `.eval/PROMPT.md` and opts the job into replay. Pi receives that file's bytes unchanged in both treatments. This is a frozen-event replay executed inside Actions, not a claim that new native events are byte-identical. Each run has an isolated repository; tool context uses its current native records, so resource identifiers in tool responses differ. Ordinary workflows leave replay disabled and use their actual event file. Replay jobs are limited to the scenario's trigger type so an implementation's subsequent PR event cannot accidentally replay the original issue request.
+
+Actions logs record the input hash and actual `read` calls. The adapter verifies replay hashes against the fixture and retains skill-read telemetry in the existing agent-eval result metadata. Native comments, PRs and reviews remain the outcome evidence. `EVENT_INPUT` and `PI_EVIDENCE` log records encode input/telemetry to survive runner secret masking; they are not separately published evidence attachments.
+
+Use `--force` after changing shared skills or system prompts. Passing the old explicit-invocation suite does not establish discovery or skill effectiveness. Inspect outcome pass rates and discovery separately, retain failures, and use more repetitions before drawing model-quality conclusions. GPT-4/5 models are rejected before inference. Spark and Terra remain configurable treatments, not results of this comparison.
+
+The workflow needs `FOUNDRY_TOKEN` for author operations and `FOUNDRY_REVIEW_TOKEN` for a separate reviewer. The adapter provisions these automatically. It accounts for Forgejo 17 representing target-PR runs as `pull_request` and manual runs with an empty event field in the runs API.
+
+See [the captured event sources](docs/event-inputs.md) and [the measured Luna comparison](docs/discovery-comparison.md). The earlier event-skills-verification.md records explicit invocation and is historical; it is not discovery evidence.

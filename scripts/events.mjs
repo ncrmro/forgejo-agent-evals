@@ -1,4 +1,5 @@
-/** Route Forgejo event payloads to a repo-owned skill and native record number.
+/** Gate eligible events and identify their native record and permitted operation.
+ * Does not select or invoke a skill.
  * No model calls or writes. Unknown events and unrelated labels are ignored.
  */
 export const skills = {
@@ -9,11 +10,10 @@ export const skills = {
 export function routeEvent(name, event) {
   let mode, number;
   if (name === "workflow_dispatch") {
-    mode = Object.keys(skills).find(
-      (key) => skills[key] === event.inputs?.skill,
-    );
+    mode = event.inputs?.operation;
+    if (!["triage", "implement", "review"].includes(mode))
+      throw Error("Select a supported operation");
     number = Number(event.inputs?.number);
-    if (!mode) throw Error("Select a supported skill");
   } else if (name === "issues" && !event.issue?.pull_request) {
     number = event.issue?.number;
     if (["opened", "reopened"].includes(event.action)) mode = "triage";
@@ -38,5 +38,5 @@ export function routeEvent(name, event) {
   if (!mode) return null;
   if (!Number.isSafeInteger(number) || number < 1)
     throw Error("A positive issue/PR number is required");
-  return { mode, skill: skills[mode], number };
+  return { mode, number };
 }
