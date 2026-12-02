@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@vercel/agent-eval": "3.0.0",
     "@types/node": "^22.0.0",
-    "typescript": "^5.6.0",
-    "vitest": "^2.1.0",
+    "@vercel/agent-eval": "3.0.0",
+    "@vercel/agent-eval-playground": "0.1.4",
     "tsx": "4.20.6",
-    "playwright": "1.56.1"
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
   },
   "packageManager": "pnpm@10.24.0",
   "engines": {
@@ -18,12 +18,16 @@
   "scripts": {
     "eval": "agent-eval",
     "eval:dry": "agent-eval --dry",
-    "playground": "agent-eval playground --watch",
     "check": "tsc --noEmit"
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "1.7.0",
     "@sinclair/typebox": "0.34.52",
     "dotenv": "17.2.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "next": "16.1.6"
+    }
   }
 }

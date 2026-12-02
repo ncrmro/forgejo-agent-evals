@@ -24,7 +24,7 @@ The evals in this repository currently use `workflow_dispatch` so each run has a
 
 **Triage an issue.** Read the reported behavior, classify the issue, and explain what should happen next. The first example is an order form that accepts negative quantities. The agent should recognize the bug and leave a useful response without starting implementation.
 
-**Implement an issue.** Make the requested change and open a pull request. The example asks the agent to validate order quantities. The PR must explain its goal, changes and demo; independent browser tests check that positive integers work and invalid quantities are rejected.
+**Implement an issue.** Make the requested change and open a pull request. The example asks the agent to validate order quantities. The PR must explain its goal, changes and demo; the current assertions check the native PR structure and changed-file scope. Functional acceptance is a later addition.
 
 **Review a pull request.** Inspect the actual diff and submit a review against that revision. One example removes input validation and should receive a request for changes. Another makes a harmless label change and should be approved. Both matter: an agent that objects to every change is not a useful reviewer.
 
@@ -50,25 +50,35 @@ The development loop is simple: run a fixed set of tasks, inspect failures in th
 
 ## Run the experiments
 
-You need a Forgejo instance with an organization and Actions runner, credentials for the selected model endpoint, Node.js 22 or later, and Playwright's browser dependencies.
+Docker Compose owns the local environment. The eval container initializes the Forgejo account and organization, registers the Actions runner, and starts the agent-eval results UI. PostgreSQL, Valkey and RustFS retain repository data and attachments. There is no separate initialization or UI service.
 
 ```sh
-pnpm install --frozen-lockfile
 cp .env.example .env
-# Configure Forgejo and the model endpoints in .env.
-pnpm exec playwright install chromium
+# Supply model endpoints and API keys. Local infrastructure initializes itself.
+docker compose up -d --build
 
-# Preview the experiment matrix.
-pnpm eval:dry
+# Preview available experiments.
+docker compose exec eval pnpm eval:dry
 
-# Compare Spark and OpenAI on the same fixtures.
-pnpm eval run spark-off openai-off --ack-failures
+# Run the small issue-triage experiment.
+docker compose exec eval pnpm eval run triage-openai --ack-failures
 
-# Browse recorded results.
-pnpm playground
+# Compare full fixture suites.
+docker compose exec eval pnpm eval run spark-off openai-off --ack-failures
+
+docker compose logs -f eval runner
+docker compose down
 ```
 
-The other configurations are `spark-thinking`, `openai-thinking`, `openai-alt-off` and `openai-alt-thinking`. The thinking variants require the corresponding `REASONING_SUPPORTED` setting. Keep credentials scoped to the evaluation organization.
+Open the results UI at http://localhost:14001 and Forgejo at http://localhost:14000. The Forgejo user is `foundry`; retrieve its generated password with `docker compose exec eval cat /state/password`. Results are retained in `results/`; credentials and runner registration are in the private `state` volume. Ordinary `down` preserves data. Repeat `up` reuses the initialized state.
+
+Set `BIND_ADDRESS` and `FORGEJO_PUBLIC_URL` for access from another machine. Defaults bind only to loopback. For rootless Podman set `CONTAINER_SOCKET` to the user socket. Both initialization and the runner require access to that container-engine socket. The fixed database/storage passwords are local-development defaults, not a public deployment configuration.
+
+No host Node installation or browser installation is required. Playwright has been removed. The implementation eval currently checks the linked PR, required sections and changed-file scope; it does not establish UI or functional correctness. Add task-specific functional checks before interpreting it as an implementation-quality benchmark.
+
+Prompts, experiments, graders and runtime source are mounted for local development. Rebuild after changing dependencies or the runtime code executed by Actions: jobs use the prebuilt image and perform no package installation. The eval container and Actions jobs use the same locked dependencies. The UI watches the results directory.
+
+The thinking variants require the corresponding `REASONING_SUPPORTED` setting. Endpoint support still needs verification before reporting thinking comparisons.
 
 ## Where to make changes
 
@@ -78,4 +88,4 @@ The other configurations are `spark-thinking`, `openai-thinking`, `openai-alt-of
 - `experiments/` defines the model and thinking comparisons.
 - `harness/adapter.ts` connects the remote Actions runs to agent-eval.
 
-The adapter currently runs Vitest itself and returns its output to agent-eval. Richer transcript ingestion and review-quality grading remain to be added. Implementation is deliberately limited to a small HTML page. These experiments do not yet test independent author/reviewer identities, protected merges or release publication. The runner dependency graph also needs a lockfile before publishing reproducible comparisons.
+The adapter currently runs Vitest itself and returns its output to agent-eval. Richer transcript ingestion and review-quality grading remain to be added. Implementation is deliberately limited to a small HTML page. These experiments do not yet test independent author/reviewer identities, protected merges or release publication. Container images and provider model versions should also be pinned before publishing reproducible comparisons.

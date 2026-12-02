@@ -5,7 +5,8 @@ async function api(path,data,method=data?'POST':'GET'){
  const r=await fetch(base+path,{method,headers:{Authorization:`token ${e.FORGEJO_TOKEN}`,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
  if(!r.ok)throw Error(`Forgejo ${method} ${path}: ${r.status}`);return r.status===204?null:r.json();
 }
-const context=JSON.parse(await readFile('task.json','utf8'));
+const task=await api('/contents/task.json?ref='+e.TASK_REVISION);
+const context=JSON.parse(Buffer.from(task.content,'base64').toString());
 const mode=context.kind==='triage'?'general':context.kind;
 const answer=await runPi({mode,input:context,source:context.source,env:{...e,PI_LOG_TRANSCRIPT:'1'},timeoutMs:240000});
 if(context.kind==='triage')await api(`/issues/${context.issue}/comments`,{body:answer.body});
