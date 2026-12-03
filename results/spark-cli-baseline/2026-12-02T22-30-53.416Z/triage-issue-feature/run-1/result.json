@@ -1,0 +1,50 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-749a9500-8c2b-48ea-ad1a-7cfd9ac0f277/actions",
+  "duration": 207.273,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 3,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 3,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 3,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "ls -la && git log --oneline -5 && echo \"---\" && env | grep -E 'FORGEJO|REPO' | sed 's/TOKEN=.*/TOKEN=***/'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat index.html README.md && echo \"---\" && ls .eval .forgejo .forgejo/workflows 2>/dev/null && cat .forgejo/workflows/*.yaml 2>/dev/null",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat .eval/PROMPT.md",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 3
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

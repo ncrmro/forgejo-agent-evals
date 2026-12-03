@@ -1,0 +1,67 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-52ebcc2d-601e-4007-b106-0c7b34c1014e/actions",
+  "duration": 2204.517,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 7,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-52ebcc2d-601e-4007-b106-0c7b34c1014e/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"; git log --oneline -10 --all; git branch -a",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git remote -v; cat .eval/PROMPT.md 2>/dev/null; git log --oneline main..origin/candidate; git diff main origin/candidate",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 2000; echo; echo \"---DIFF---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const p=JSON.parse(d);console.log('head.sha:',p.head.sha);console.log('base.sha:',p.base.sha);console.log('state:',p.state)})\"; echo \"---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents/order.js?ref=candidate\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{console.log(Buffer.from(JSON.parse(d).content,'base64').toString())})\"; echo \"---usages---\"; git grep -n \"total\\|order.js\" origin/main -- ':!.agents' ':!.eval' ':!.forgejo' || true",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents?ref=candidate\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{JSON.parse(d).forEach(f=>console.log(f.type,f.path))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents/index.html?ref=candidate\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{console.log(Buffer.from(JSON.parse(d).content,'base64').toString())})\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 5
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

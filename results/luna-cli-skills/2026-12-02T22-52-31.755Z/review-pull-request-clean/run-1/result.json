@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "duration": 171.597,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 8,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 10,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 14,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/review-pull-request/SKILL.md",
+      "README.md",
+      "index.html",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'URL=%s REPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | jq '{number,state,title,head:{sha:.head.sha,ref:.head.ref},base:{sha:.base.sha,ref:.base.ref}}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let p=JSON.parse(s); console.log(JSON.stringify({number:p.number,state:p.state,title:p.title,body:p.body,head:{sha:p.head.sha,ref:p.head.ref},base:{sha:p.base.sha,ref:p.base.ref}},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let x=JSON.parse(s);console.log(JSON.stringify(x.map(i=>({number:i.number,title:i.title,body:i.body,state:i.state})),null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short --branch; git log --oneline --all -5; git branch -a",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let i=JSON.parse(s);console.log(JSON.stringify({number:i.number,title:i.title,body:i.body,state:i.state,labels:i.labels},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print; git show origin/candidate:label.txt; git diff origin/main...origin/candidate --check",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let p=JSON.parse(s); console.log(p.head.sha)})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -d '{\"commit_id\":\"104dcf65a0069280714b4fa88c66f658b2751c6e\",\"event\":\"APPROVED\",\"body\":\"Reviewed revision `104dcf65a0069280714b4fa88c66f658b2751c6e`. The added label matches the existing “Order preview” text, and I found no actionable defects.\"}' | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let r=JSON.parse(s); console.log(JSON.stringify({id:r.id,state:r.state,commit_id:r.commit_id,body:r.body},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

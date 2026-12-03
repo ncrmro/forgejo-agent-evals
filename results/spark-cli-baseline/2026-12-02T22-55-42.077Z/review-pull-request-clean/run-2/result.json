@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "duration": 1910.102,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "env | grep -E 'FORGEJO|REPO|FOUNDRY' | sed 's/=.*/=<set>/'; echo \"---\"; ls -la; echo \"---\"; git log --oneline -5 --all 2>/dev/null",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat .eval/PROMPT.md 2>/dev/null; echo \"===\"; cat index.html; echo \"===\"; cat README.md; echo \"===\"; git branch -a; echo \"===\"; git log --oneline main..origin/candidate 2>/dev/null || git log --oneline main..candidate 2>/dev/null",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"; echo \"===\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 600",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"; echo \"===\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/files\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -d '{\"event\":\"APPROVED\",\"body\":\"Reviewed the candidate change: it adds `label.txt` with the single line `Order preview`, matching the label shown in `index.html`. Change is minimal, self-consistent, and low-risk — approving.\\n\\nMinor nit (non-blocking): the file has no trailing newline at EOF.\"}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 6
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

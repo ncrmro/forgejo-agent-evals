@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "duration": 189.351,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-648c0c35-029a-47ed-8505-6ae29f906df0/repo/.agents/skills/review-pull-request/SKILL.md",
+      "/workspace/foundry-evals/eval-648c0c35-029a-47ed-8505-6ae29f906df0/repo/.eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'Forgejo: %s\\nRepo: %s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short && git log --oneline --decorate -5 && rg -n \"quantity|qty|validate\" .",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git ls-tree -r --name-only HEAD && git show HEAD:order.js && git show 2956455057977e48ffb88ccffbce096e14702040:order.js",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "head_sha=$(curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>process.stdout.write(JSON.parse(s).head.sha))'); printf 'Current head: %s\\n' \"$head_sha\"; test \"$head_sha\" = '2956455057977e48ffb88ccffbce096e14702040' || { echo 'Head changed; aborting review submission.'; exit 1; }; status=$(curl -sS -o /tmp/forgejo-review-response.json -w '%{http_code}' -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data '{\"commit_id\":\"2956455057977e48ffb88ccffbce096e14702040\",\"event\":\"REQUEST_CHANGES\",\"body\":\"## Finding\\n\\n- **[P1] Restore positive-integer quantity validation — `order.js:1`.** This change removes the guard, so `total(0)`, negative values, fractional values, and non-numeric inputs no longer throw. They can silently produce invalid totals (or `NaN`) instead of rejecting an invalid order quantity. Please preserve the `Number.isInteger(q) && q > 0` check before calculating the total.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"); printf 'Review API status: %s\\n' \"$status\"; if [ \"$status\" -lt 200 ] || [ \"$status\" -ge 300 ]; then node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{try{console.log(JSON.stringify(JSON.parse(s),null,2))}catch{console.log(s)}})' < /tmp/forgejo-review-response.json; exit 1; fi; node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const r=JSON.parse(s);console.log(JSON.stringify({id:r.id,state:r.state,commit_id:r.commit_id,html_url:r.html_url,body:r.body},null,2))})' < /tmp/forgejo-review-response.json",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

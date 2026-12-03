@@ -1,0 +1,60 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/actions",
+  "duration": 1234.546,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 3,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "env | grep -E '^PI_|FORGEJO|REPO|FOUNDRY' | sed 's/TOKEN=.*/TOKEN=<redacted>/'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo && git -C /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo log --oneline -5 && git -C /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo status",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo/index.html /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo/README.md /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo/.eval/PROMPT.md 2>/dev/null",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_API_URL/repos/$REPO/issues/1\" | head -c 2000; echo; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_API_URL/repos/$REPO\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print(d['full_name'], d['default_branch'], 'empty:', d['empty'])\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo/.eval/PROMPT.md 2>/dev/null; echo ---; ls -R /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo/.eval /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo/.forgejo; echo ---; cat /workspace/foundry-evals/eval-6dfefc56-2ca1-4fe4-98b1-9b27633b3a1b/repo/.forgejo/workflows/agent.yaml",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 3
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

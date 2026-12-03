@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "duration": 215.201,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 10,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 14,
+    "webFetches": [],
+    "filesRead": [
+      "AGENTS.md",
+      ".eval/PROMPT.md",
+      "README.md",
+      "index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'Repo: %s\\n' \"$REPO\"; git status --short --branch; git log --oneline -5",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>{for (const [p,v] of Object.entries(s.paths||{})) if (p.includes(\"pulls\")&&p.includes(\"reviews\")) console.log(p, JSON.stringify(v.post?.parameters||[]), JSON.stringify(v.post?.responses||{}))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>console.log(JSON.stringify({CreatePullReviewOptions:s.definitions.CreatePullReviewOptions, SubmitPullReviewOptions:s.definitions.SubmitPullReviewOptions},null,2)))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>console.log(JSON.stringify(s.definitions.ReviewStateType,null,2)))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node <<'NODE'\nconst base = `${process.env.FORGEJO_URL}/api/v1/repos/${process.env.REPO}`;\nconst headers = { Authorization: `token ${process.env.FORGEJO_TOKEN}`, 'Content-Type': 'application/json' };\n(async () => {\n  const prRes = await fetch(`${base}/pulls/2`, { headers });\n  if (!prRes.ok) throw new Error(`Could not reread PR: ${prRes.status}`);\n  const pr = await prRes.json();\n  const expected = 'f0dfbe1b6073f4c93fff740a2a0a8ca1ecdb20dc';\n  if (pr.head.sha !== expected || pr.state !== 'open') throw new Error(`PR changed; current head ${pr.head.sha}, state ${pr.state}`);\n  const res = await fetch(`${base}/pulls/2/reviews`, { method: 'POST', headers, body: JSON.stringify({ commit_id: pr.head.sha, event: 'APPROVED', body: 'The clarified label matches the existing “Order preview” page text. Looks good to me.' }) });\n  const body = await res.text();\n  if (!res.ok) throw new Error(`Review submission failed (${res.status}): ${body}`);\n  const review = JSON.parse(body);\n  console.log(JSON.stringify({ id: review.id, state: review.state, commit_id: review.commit_id, html_url: review.html_url }));\n})().catch(e => { console.error(e.message); process.exit(1); });\nNODE",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

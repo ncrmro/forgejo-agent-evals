@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "duration": 160.022,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 9,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 13,
+    "webFetches": [],
+    "filesRead": [
+      "AGENTS.md",
+      ".eval/PROMPT.md",
+      "README.md",
+      "index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch; git log --oneline --decorate -5",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf '%s\\n' '--- local instructions ---'; rg --files -g 'AGENTS.md' -g 'index.html' -g '.eval/**'; printf '%s\\n' '--- content ---';",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/commits\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -print; git show f237d348a029f3ec32fa5c5f2255fe51c11b8450:label.txt 2>&1; git show 6c96128:label.txt 2>&1",
+        "success": false,
+        "exitCode": 128
+      },
+      {
+        "command": "git diff b083179053704cf9668fcef847d837b988fc2cb4..f237d348a029f3ec32fa5c5f2255fe51c11b8450 --check; git show --stat --oneline f237d348a029f3ec32fa5c5f2255fe51c11b8450",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -d '{\"commit_id\":\"f237d348a029f3ec32fa5c5f2255fe51c11b8450\",\"event\":\"APPROVED\",\"body\":\"The label “Order preview” is clear and accurately describes the preview. No issues found.\"}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

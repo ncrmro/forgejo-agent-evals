@@ -1,0 +1,72 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-b4a29892-6e48-4e98-b727-4e31d7cf09ee/actions",
+  "duration": 2396.433,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 7,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "env | grep -E '^FOUNDRY|^FORGEJO|^REPO|^PI_' | sed 's/TOKEN=.*/TOKEN=<redacted>/'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la /workspace/foundry-evals/eval-b4a29892-6e48-4e98-b727-4e31d7cf09ee/repo",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat /var/run/act/workflow/event.json 2>/dev/null | head -50; echo ---; ls .eval .forgejo; cat README.md index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 2000",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" ; echo; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/user\" | head -c 400",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 4
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

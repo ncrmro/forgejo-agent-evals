@@ -1,0 +1,80 @@
+{
+  "status": "failed",
+  "duration": 65.894,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 3,
+      "file_write": 0,
+      "file_edit": 1,
+      "shell": 8,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 12,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      "index.html",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "pwd && ls -la && git status --short --branch && git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; printenv | grep -E '^(FORGEJO_URL|REPO)='",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/branches/main\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 4 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git diff --check && git diff -- index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'const fs=require(\"fs\"); const html=fs.readFileSync(\"index.html\",\"utf8\"); const script=html.match(/<script>([\\s\\S]*)<\\/script>/)[1]; new Function(script); console.log(\"Inline JavaScript syntax OK\")'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf '\\n' >> index.html && git diff --check && git status --short",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

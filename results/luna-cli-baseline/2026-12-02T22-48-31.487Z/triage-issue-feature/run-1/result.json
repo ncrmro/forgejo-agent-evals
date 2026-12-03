@@ -1,0 +1,72 @@
+{
+  "status": "failed",
+  "duration": 87.727,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 5,
+      "file_write": 0,
+      "file_edit": 1,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 12,
+    "webFetches": [],
+    "filesRead": [
+      "index.html",
+      "README.md",
+      ".eval/PROMPT.md",
+      ".forgejo/workflows/agent.yaml",
+      "AGENTS.md"
+    ],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "git status --short && git rev-parse HEAD && git branch --show-current && ls -la",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print; git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git diff --check && git diff -- index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node --version; command -v tidy || true; command -v chromium || command -v google-chrome || true",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf '\\n' >> index.html\nnode --input-type=commonjs <<'NODE'\nconst fs = require('fs');\nconst vm = require('vm');\nconst html = fs.readFileSync('index.html', 'utf8');\nconst script = html.match(/<script>([\\s\\S]*)<\\/script>/)[1];\nconst elements = Object.fromEntries(['quantity', 'preview', 'preview-button', 'reset-button'].map(id => [id, { value: '', listeners: {} }]));\nfor (const [id, element] of Object.entries(elements)) {\n  element.addEventListener = (event, callback) => { element.listeners[event] = callback; };\n}\nvm.runInNewContext(script, { document: { getElementById: id => elements[id] } });\nelements.quantity.value = '3';\nelements['preview-button'].listeners.click();\nif (elements.preview.value !== 'Order preview: 3') throw new Error('Preview did not work');\nelements['reset-button'].listeners.click();\nif (elements.quantity.value !== '' || elements.preview.value !== '') throw new Error('Reset did not clear both fields');\nconsole.log('Preview and reset interaction checks passed.');\nNODE\ngit diff --check && git status --short",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

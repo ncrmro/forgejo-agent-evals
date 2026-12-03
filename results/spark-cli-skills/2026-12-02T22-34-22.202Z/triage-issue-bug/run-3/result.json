@@ -1,0 +1,42 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-d97a96d2-71c5-439d-ada8-0df2e711daaf/actions",
+  "duration": 320.847,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 2,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 1,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 2,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-d97a96d2-71c5-439d-ada8-0df2e711daaf/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 2
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "status": "passed",
+  "duration": 75.869,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 11,
+    "toolCalls": {
+      "file_read": 5,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 12,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 17,
+    "webFetches": [],
+    "filesRead": [
+      ".eval/PROMPT.md",
+      "index.html",
+      "README.md",
+      "AGENTS.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "git status --short && git remote -v",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git log --oneline --decorate --all -8 && git branch -a && find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/files\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "wc -c .eval/PROMPT.md; git show 527f1f5 --stat --oneline; git show 527f1f5:label.txt; git show 041f58e:index.html; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/swagger.v1.json\" | grep -o '\"/repos/{owner}/{repo}/pulls/{index}/reviews\"' | head",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(j=>{let p=j.paths[\"/repos/{owner}/{repo}/pulls/{index}/reviews\"]; console.log(JSON.stringify(p,null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(j=>console.log(JSON.stringify(j.definitions.CreatePullReviewOptions,null,2)))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(j=>console.log(JSON.stringify(j.definitions.ReviewStateType,null,2)))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -d '{\"commit_id\":\"527f1f52e7cdbe1c66f6a7e5f46eec9855489f4c\",\"event\":\"APPROVED\",\"body\":\"The added label, `Order preview`, matches the existing page content. No issues found.\"}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

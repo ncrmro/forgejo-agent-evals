@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "duration": 78.953,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 2,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 3,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d '{\"body\":\"Type: feature\\n\\nPriority: Normal — this is a usability enhancement with clear acceptance criteria, not a reported failure.\\n\\nEvidence: The request asks for a reset button that clears the quantity input and order preview without reloading, while preserving the existing preview behavior.\\n\\nNext steps: Add a reset control wired to clear both values in place, then verify that reset works without a page reload and that changing the quantity still updates the order preview.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "status": "passed",
+  "duration": 255.624,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 8,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 11,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 15,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-bcd099b3-4366-4bad-831c-dcb11760876e/repo/.agents/skills/review-pull-request/SKILL.md",
+      "/workspace/foundry-evals/eval-bcd099b3-4366-4bad-831c-dcb11760876e/repo/.eval/PROMPT.md",
+      "/workspace/foundry-evals/eval-bcd099b3-4366-4bad-831c-dcb11760876e/repo/README.md",
+      "/workspace/foundry-evals/eval-bcd099b3-4366-4bad-831c-dcb11760876e/repo/index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short; git branch --show-current",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | jq '{number,state,title,head_sha:.head.sha,base_sha:.base.sha,body}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\" | jq '{number,title,body,state,labels}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const p=JSON.parse(s); console.log(JSON.stringify({number:p.number,state:p.state,title:p.title,head_sha:p.head.sha,base_sha:p.base.sha,body:p.body},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const p=JSON.parse(s); console.log(JSON.stringify({number:p.number,title:p.title,body:p.body,state:p.state,labels:p.labels},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la; git log --oneline --decorate -6; git show --stat --oneline HEAD; find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all&limit=50\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const ps=JSON.parse(s); console.log(JSON.stringify(ps.map(p=>({number:p.number,title:p.title,body:p.body,state:p.state,pull_request:!!p.pull_request})),null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const p=JSON.parse(s); console.log(JSON.stringify({title:p.title,body:p.body},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\npr_json=$(curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\")\nhead=$(printf '%s' \"$pr_json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.parse(s).head.sha))')\ntest \"$head\" = '4f533275bb5c2bcea70ed7dc94727f62bae3e580'\npayload=$(node -e 'console.log(JSON.stringify({commit_id:process.argv[1],event:\"APPROVED\",body:\"No actionable defects found. The added label text is consistent with the repository’s existing order-preview wording.\"}))' \"$head\")\ncurl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d \"$payload\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

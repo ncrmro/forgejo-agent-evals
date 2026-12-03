@@ -1,0 +1,80 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-0e19ea3b-bc42-41a0-9490-bf00034ba138/actions",
+  "duration": 1479.164,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 9,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 9,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"; ls -la /workspace/foundry-evals/eval-0e19ea3b-bc42-41a0-9490-bf00034ba138/repo",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /workspace/foundry-evals/eval-0e19ea3b-bc42-41a0-9490-bf00034ba138/repo && git log --oneline --all -n 20 && git branch -a && git status",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /workspace/foundry-evals/eval-0e19ea3b-bc42-41a0-9490-bf00034ba138/repo && cat order.js && echo \"---\" && git diff main origin/candidate",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 3000",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /workspace/foundry-evals/eval-0e19ea3b-bc42-41a0-9490-bf00034ba138/repo && MB=$(git merge-base main origin/candidate) && echo \"merge-base: $MB\" && git log --oneline -n 3 origin/candidate && git diff $MB origin/candidate",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/user\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log(j.login, j.id)})\"; echo \"---PR diff---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log(JSON.stringify({number:j.number,state:j.state,title:j.title,head:j.head.sha,base:j.base.sha,merge_base:j.merge_base,additions:j.additions,deletions:j.deletions,changed_files:j.changed_files}))}\"",
+        "success": false,
+        "exitCode": 1
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/user\" | head -c 400; echo; echo \"---PR---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);console.log(JSON.stringify({number:j.number,state:j.state,title:j.title,head_sha:j.head.sha,base_sha:j.base.sha,merge_base:j.merge_base,additions:j.additions,deletions:j.deletions,changed_files:j.changed_files,user:j.user.login}))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /tmp && cat > t.mjs <<'EOF'\nconst oldV = q => { if (!Number.isInteger(q) || q <= 0) throw Error(\"Invalid\"); return q * 10; };\nconst newV = q => q * 10;\nfor (const q of [3, 0, -2, 2.5, \"4\"]) {\n  try { console.log(`total(${JSON.stringify(q)}): main=${oldV(q)} candidate=${newV(q)}`); }\n  catch (e) { console.log(`total(${JSON.stringify(q)}): main=throws(${e.message}) candidate=${newV(q)}`); }\n}\nEOF\nnode t.mjs",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s \"$FORGEJO_URL/swagger.v1.json\" | node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);console.log(JSON.stringify({CreatePullReviewOptions:j.definitions.CreatePullReviewOptions,CreatePullReviewComment:j.definitions.CreatePullReviewComment,CreatePullReview:null,endpoint:j.paths['/repos/{owner}/{repo}/pulls/{index}/reviews']?.post},null,1))})\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 5
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

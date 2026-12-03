@@ -1,0 +1,64 @@
+{
+  "agent": "pi-coding-agent/spark-cli-baseline",
+  "model": "GLM-5.3-Flash-EXL3",
+  "events": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "RECOVERED ACTIONS LOG — http://ncrmro-workstation:16500/foundry-evals/eval-3c19033c-24f1-4088-891b-9f300a32aad5\nPartial historical recovery. Original message boundaries and missing/redacted content are unavailable.",
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "RECOVERED ACTIONS LOG — http://ncrmro-workstation:16500/foundry-evals/eval-3c19033c-24f1-4088-891b-9f300a32aad5\nPartial historical recovery. Original message boundaries and missing/redacted content are unavailable."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": "Retained Actions log:\nAdapter failed before a Pi transcript was available: Error: Actions log fetch failed",
+      "raw": {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Retained Actions log:\nAdapter failed before a Pi transcript was available: Error: Actions log fetch failed"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "summary": {
+    "totalTurns": 1,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 0,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 0,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "parseSuccess": true
+}

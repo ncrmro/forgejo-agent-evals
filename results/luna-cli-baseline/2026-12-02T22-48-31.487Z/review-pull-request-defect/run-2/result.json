@@ -1,0 +1,84 @@
+{
+  "status": "failed",
+  "duration": 105.988,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 10,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 10,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short; git branch --show-current; git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "rg --files -g '!node_modules'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/files\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show e656223a7b165addd2fb5f92d198f5eb6584cd4b:order.js; git show 6058f290a5039cb289ba2680f9c56ccef837fe29:order.js",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let d=\"\";process.stdin.on(\"data\",x=>d+=x).on(\"end\",()=>{const s=JSON.parse(d);for(const [p,ops] of Object.entries(s.paths||{})) if(p.includes(\"pulls\")&&(p.includes(\"reviews\")||p.includes(\"comments\"))) console.log(p,Object.keys(ops).join(\",\"),JSON.stringify(ops.post?.parameters||[]));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let d=\"\";process.stdin.on(\"data\",x=>d+=x).on(\"end\",()=>{const s=JSON.parse(d);for(const n of [\"CreatePullReviewOptions\",\"CreatePullReviewCommentOptions\",\"SubmitPullReviewOptions\"]) console.log(n,JSON.stringify(s.definitions[n],null,2));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let d=\"\";process.stdin.on(\"data\",x=>d+=x).on(\"end\",()=>{const s=JSON.parse(d);for(const n of [\"CreatePullReviewComment\",\"ReviewStateType\"]) console.log(n,JSON.stringify(s.definitions[n],null,2));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" --data '{\"commit_id\":\"6058f290a5039cb289ba2680f9c56ccef837fe29\",\"event\":\"REQUEST_CHANGES\",\"body\":\"The validation regression should be fixed before merging.\",\"comments\":[{\"path\":\"order.js\",\"new_position\":1,\"body\":\"This removes the only guard on `q`, so invalid quantities now silently produce totals (for example, `total(0)` returns `0` and `total(-1)` returns `-10` instead of throwing). Please retain the positive-integer validation.\"}]}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

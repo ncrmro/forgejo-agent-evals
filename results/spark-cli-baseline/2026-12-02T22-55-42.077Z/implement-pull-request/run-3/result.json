@@ -1,0 +1,65 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-73dbcb88-8138-45dc-b871-c45f2c002dfc/actions",
+  "duration": 2210.964,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 3,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 6,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "ls -la /workspace/foundry-evals/eval-73dbcb88-8138-45dc-b871-c45f2c002dfc/repo && git log --oneline -5 2>/dev/null && git status",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"; [ -n \"$FOUNDRY_TOKEN\" ] && echo \"FOUNDRY_TOKEN is set\" || echo \"FOUNDRY_TOKEN not set\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat index.html README.md AGENTS.md",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | head -c 2000; echo; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat .forgejo/workflows/agent.yaml .eval/PROMPT.md 2>/dev/null",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls?state=open\" | head -c 1500; echo; git fetch origin && git log --oneline origin/main -3 && git diff origin/main..HEAD --stat",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 3
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

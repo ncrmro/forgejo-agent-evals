@@ -1,0 +1,139 @@
+{
+  "status": "failed",
+  "duration": 128.236,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 16,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 0,
+      "file_edit": 1,
+      "shell": 20,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 23,
+    "webFetches": [],
+    "filesRead": [
+      "AGENTS.md",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "pwd && ls -la && git status --short --branch && git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; env | grep '^FORGEJO_' | cut -d= -f1",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | jq '{number,title,state,body,updated_at,html_url}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "find . -maxdepth 4 -type f -not -path './.git/*' -print && printf '\\n--- README ---\\n' && sed -n '1,160p' README.md && printf '\\n--- index ---\\n' && sed -n '1,160p' index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git remote -v; git rev-parse HEAD; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO\" | jq '{full_name,default_branch,html_url}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({k:d.get(k) for k in (\"number\",\"title\",\"state\",\"body\",\"updated_at\",\"html_url\")},indent=2))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git diff --check && git diff -- index.html && git status --short --branch",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls?state=all\" | python3 -c 'import json,sys; print(json.dumps([{k:p.get(k) for k in (\"number\",\"title\",\"state\",\"head\",\"base\")} for p in json.load(sys.stdin)],indent=2))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "python3 -c 'from pathlib import Path; p=Path(\"index.html\"); b=p.read_bytes(); p.write_bytes(b if b.endswith(b\"\\n\") else b+b\"\\n\")' && git switch -c feature/reset-order-preview && git diff --check && git add index.html && git commit -m \"Add reset button for order preview\" && git push -u origin feature/reset-order-preview",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "python3 - <<'PY'\nimport json, os, urllib.request\nbase = os.environ['FORGEJO_URL'] + '/api/v1/repos/' + os.environ['REPO']\ntoken = os.environ['FORGEJO_TOKEN']\ndef post(path, payload):\n    req = urllib.request.Request(\n        base + path,\n        data=json.dumps(payload).encode(),\n        headers={'Authorization': 'token ' + token, 'Content-Type': 'application/json'},\n        method='POST',\n    )\n    with urllib.request.urlopen(req) as response:\n        return json.load(response)\npr = post('/pulls', {\n    'title': 'Add reset button for order preview',\n    'head': 'feature/reset-order-preview',\n    'base': 'main',\n    'body': '## Summary\\n- Add a working order preview for the entered quantity.\\n- Add a reset button that clears the quantity and preview without reloading.\\n\\nCloses #1',\n})\npost('/issues/1/comments', {\n    'body': f'Implemented the reset and quantity preview in PR #{pr[\"number\"]}: {pr[\"html_url\"]}. Reset clears both fields in place.'\n})\nprint(json.dumps({'number': pr['number'], 'url': pr['html_url'], 'state': pr['state']}))\nPY\n\ngit status --short --branch",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "python3 - <<'PY'\nimport json, os, urllib.error, urllib.request\nurl=os.environ['FORGEJO_URL']+'/api/v1/repos/'+os.environ['REPO']+'/pulls'\nreq=urllib.request.Request(url,data=json.dumps({'title':'Add reset button for order preview','head':'feature/reset-order-preview','base':'main','body':'## Summary\\n- Add a working order preview for the entered quantity.\\n- Add a reset button that clears the quantity and preview without reloading.\\n\\nCloses #1'}).encode(),headers={'Authorization':'token '+os.environ['FORGEJO_TOKEN'],'Content-Type':'application/json'},method='POST')\ntry:\n with urllib.request.urlopen(req) as r: print(r.status,r.read().decode())\nexcept urllib.error.HTTPError as e:\n print(e.code,e.read().decode())\nPY",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(\"\\n\".join(f\"{p} {m.upper()}\" for p,ops in d.get(\"paths\",{}).items() if \"pull\" in p.lower() for m in ops))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | python3 -c 'import json,sys; d=json.load(sys.stdin); op=d[\"paths\"][\"/repos/{owner}/{repo}/pulls\"][\"post\"]; print(json.dumps(op,indent=2))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps(d[\"definitions\"].get(\"CreatePullRequestOption\"),indent=2))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/branches\" | python3 -c 'import json,sys; print([(b[\"name\"],b[\"commit\"][\"id\"]) for b in json.load(sys.stdin)])'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO\" | python3 -c 'import json,sys; d=json.load(sys.stdin); print({k:d.get(k) for k in (\"full_name\",\"has_pull_requests\",\"permissions\",\"default_branch\")})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "python3 - <<'PY'\nimport json, os, urllib.error, urllib.request\nurl=os.environ['FORGEJO_URL']+'/api/v1/repos/'+os.environ['REPO']+'/pulls'\npayload={'title':'Add reset button for order preview','head':'foundry-evals:feature/reset-order-preview','base':'main','body':'## Summary\\n- Add a working order preview for the entered quantity.\\n- Add a reset button that clears the quantity and preview without reloading.\\n\\nCloses #1'}\nreq=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={'Authorization':'token '+os.environ['FORGEJO_TOKEN'],'Content-Type':'application/json'},method='POST')\ntry:\n with urllib.request.urlopen(req) as r: print(r.status,r.read().decode())\nexcept urllib.error.HTTPError as e: print(e.code,e.read().decode())\nPY",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "python3 - <<'PY'\nimport json, os, urllib.error, urllib.request\nurl=os.environ['FORGEJO_URL']+'/api/v1/repos/'+os.environ['REPO']+'/issues/1/comments'\npayload={'body':'Implemented the reset and working quantity preview in commit `73b44bb` on branch `feature/reset-order-preview`. The reset button clears both fields in place. I could not create a pull request through the API (Forgejo returned 404: “Can\\'t read pulls or can\\'t read UnitTypeCode”).'}\nreq=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={'Authorization':'token '+os.environ['FORGEJO_TOKEN'],'Content-Type':'application/json'},method='POST')\ntry:\n with urllib.request.urlopen(req) as r:\n  d=json.load(r); print(json.dumps({'id':d.get('id'),'html_url':d.get('html_url')}))\nexcept urllib.error.HTTPError as e: print(e.code,e.read().decode())\nPY",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short --branch && git log -1 --oneline && git diff HEAD --check",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({\"state\":d[\"state\"],\"comments\":d[\"comments\"],\"updated_at\":d[\"updated_at\"]}))'; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls?state=all\" | python3 -c 'import json,sys; print(json.dumps([{\"number\":p[\"number\"],\"title\":p[\"title\"]} for p in json.load(sys.stdin)]))'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

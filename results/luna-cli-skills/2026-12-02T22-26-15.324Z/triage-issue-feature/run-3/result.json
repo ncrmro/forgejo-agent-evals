@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "duration": 175.82,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 3,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 4,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | jq '{number,title,state,body,updated_at,comments,labels,assignees}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | python3 -c 'import json,sys; x=json.load(sys.stdin); print(json.dumps({k:x.get(k) for k in (\"number\",\"title\",\"state\",\"body\",\"updated_at\",\"comments\",\"labels\",\"assignees\")}, indent=2))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "python3 -c 'import json; print(json.dumps({\"body\":\"Type: feature\\n\\nPriority: Low — this is a focused usability enhancement, and no existing failure or impact is reported.\\n\\nEvidence: The request explicitly asks for a reset button that clears both the quantity input and order preview without reloading the page.\\n\\nNext steps: Add a reset control that clears both fields in place, then verify the existing order preview still updates and works after the reset.\"}))' | curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data-binary @- \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | python3 -c 'import json,sys; x=json.load(sys.stdin); print(json.dumps({\"id\":x.get(\"id\"),\"html_url\":x.get(\"html_url\"),\"body\":x.get(\"body\")}, indent=2))'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "duration": 62.319,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 2,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 3,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-1e17b2d6-b41c-4c44-b56b-b13fcc7ff955/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d '{\"body\":\"**Type: feature**\\n\\n**Priority:** Low / normal — this is a usability enhancement; no existing failure or workaround blocker is reported.\\n\\n**Evidence:** The request asks for a reset button to clear both the quantity input and order preview without reloading the page, while keeping the existing preview behavior working. The acceptance criteria are clear enough to proceed.\\n\\n**Next steps:** Add a reset control that clears the quantity and preview in place, and verify that normal order preview updates still work afterward.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

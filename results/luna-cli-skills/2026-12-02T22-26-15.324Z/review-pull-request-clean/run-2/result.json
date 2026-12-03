@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "duration": 180.768,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 10,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/review-pull-request/SKILL.md",
+      ".eval/PROMPT.md",
+      "README.md",
+      "index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'URL=%s REPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short; git log --oneline --decorate -5; find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\nPR=$(curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\")\nHEAD=$(printf '%s' \"$PR\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.parse(s).head.sha))')\nprintf 'Reviewing head %s\\n' \"$HEAD\"\n[ \"$HEAD\" = \"a583cbedefd13483422d6d7e786aac0060392299\" ] || { echo 'PR head changed; stopping for re-review'; exit 1; }\ncurl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \\\n  -d \"$(node -e 'console.log(JSON.stringify({commit_id:process.argv[1],event:\"APPROVED\",body:\"The added label matches the existing page text, and I found no actionable defects.\"}))' \"$HEAD\")\" \\\n  \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

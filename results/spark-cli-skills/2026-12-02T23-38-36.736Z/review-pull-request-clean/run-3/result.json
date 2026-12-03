@@ -1,0 +1,67 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-8466d804-0662-4d7c-91aa-4243a48df16f/actions",
+  "duration": 1607.255,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 7,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-8466d804-0662-4d7c-91aa-4243a48df16f/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 3000; echo; echo \"---DIFF---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print('head.sha:', d['head']['sha']); print('head.ref:', d['head']['ref']); print('base.sha:', d['base']['sha']); print('state:', d['state'])\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git fetch origin candidate main 2>&1 | tail -1; git ls-tree -r main --name-only; echo \"---\"; git ls-tree -r candidate --name-only",
+        "success": false,
+        "exitCode": 128
+      },
+      {
+        "command": "git fetch origin candidate:refs/remotes/origin/candidate 2>&1 | tail -1; git show origin/candidate --stat | head -20; echo \"---README---\"; git show main:README.md; echo \"---PROMPT---\"; git show main:.eval/PROMPT.md 2>/dev/null | head -50",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show main:index.html | head -80",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 5
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

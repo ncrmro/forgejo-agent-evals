@@ -1,0 +1,55 @@
+{
+  "status": "passed",
+  "duration": 101.556,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 4,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | jq '{number,title,body,state,labels,assignees,milestone,created_at,updated_at,user:.user.login}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s); console.log(JSON.stringify({number:x.number,title:x.title,body:x.body,state:x.state,labels:x.labels,assignees:x.assignees?.map(a=>a.login),milestone:x.milestone?.title,created_at:x.created_at,updated_at:x.updated_at,user:x.user?.login},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'process.stdout.write(JSON.stringify({body:`Type: bug\nPriority: P2 (normal; raise if negative quantities can be submitted through production APIs or have caused financial/reporting impact)\n\nThe report describes an observed failure: entering quantity \u00002 produces a negative order total, where the expected behavior is to reject negative quantities. This is a correctness issue, not a feature request.\n\nNext steps:\n- Reproduce by entering quantity -2 and previewing the order; confirm the resulting total and whether the order can be submitted.\n- Validate quantity as non-negative at the authoritative order-processing boundary (not only in the UI), and show a clear validation error.\n- Add regression coverage for negative quantities through both preview and submission/API paths; confirm behavior for zero and positive quantities.\n- Check whether any persisted orders or reports were affected and adjust priority based on impact.`}))' | curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data-binary @- \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s); console.log(JSON.stringify({id:x.id,html_url:x.html_url,body:x.body},null,2))})'",
+        "success": false
+      },
+      {
+        "command": "node -e 'process.stdout.write(JSON.stringify({body:`Type: bug\nPriority: P2 (normal; raise if negative quantities can be submitted through production APIs or have caused financial/reporting impact)\n\nThe report describes an observed failure: entering quantity -2 produces a negative order total, where the expected behavior is to reject negative quantities. This is a correctness issue, not a feature request.\n\nNext steps:\n- Reproduce by entering quantity -2 and previewing the order; confirm the resulting total and whether the order can be submitted.\n- Validate quantity as non-negative at the authoritative order-processing boundary (not only in the UI), and show a clear validation error.\n- Add regression coverage for negative quantities through both preview and submission/API paths; confirm behavior for zero and positive quantities.\n- Check whether any persisted orders or reports were affected and adjust priority based on impact.`}))' | curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data-binary @- \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s); console.log(JSON.stringify({id:x.id,html_url:x.html_url,body:x.body},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

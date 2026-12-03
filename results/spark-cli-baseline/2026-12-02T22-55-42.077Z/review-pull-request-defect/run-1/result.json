@@ -1,0 +1,75 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-3c5a834a-2c73-4300-9da7-6bd115d33f0d/actions",
+  "duration": 1723.674,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 8,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "ls -la && git log --oneline -5 --all && git branch -a",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL REPO=$REPO\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -50",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git fetch origin candidate && git diff origin/main origin/candidate",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "MB=$(curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).merge_base))\"); echo \"merge_base=$MB\"; git diff $MB origin/candidate",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show origin/candidate:order.js; echo '---'; git show origin/main:order.js",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e \"\nimport('./o.mjs').catch(()=>{});\" 2>/dev/null; git show origin/candidate:order.js > /tmp/cand.mjs; git show origin/main:order.js > /tmp/main.mjs\nnode -e \"\nconst run = async (name, mod) => {\n  for (const q of [5, 0, -3, 2.5, NaN, '5']) {\n    try { console.log(name, 'total(' + String(q) + ') =>', JSON.stringify(mod.total(q))); }\n    catch (e) { console.log(name, 'total(' + String(q) + ') throws:', e.message); }\n  }\n};\nrun('main    ', await import('/tmp/main.mjs'));\nrun('candidate', await import('/tmp/cand.mjs'));\n\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s \"$FORGEJO_URL/swagger.v1.json\" | node -e \"\nlet d='';process.stdin.on('data',c=>d+=c).on('end',()=>{\n  const s=JSON.parse(d);\n  for (const name of ['CreatePullReviewComment','CreatePullReviewOptions']) {\n    console.log('===',name);\n    console.log(JSON.stringify(s.definitions[name],null,1));\n  }\n});\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 4
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

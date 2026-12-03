@@ -1,0 +1,67 @@
+{
+  "status": "failed",
+  "duration": 104.253,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      "index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la; find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short; git rev-parse HEAD; git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data-binary '{\"body\":\"## Triage\\n\\n**Classification:** Bug — input validation / order-total correctness. **Priority:** Normal (P2): a negative quantity can produce an invalid negative total.\\n\\n### Recommended next steps\\n1. Validate quantity at the order/domain boundary (not only in the UI) and reject values below zero before calculating or showing a total; provide a clear validation message.\\n2. Add a regression test for the reported `-2` case, asserting it is rejected and no negative total is produced. Also cover a valid positive quantity.\\n3. Confirm expected handling for zero and fractional quantities before tightening validation further.\\n\\nThe repository currently contains only a minimal quantity input and Preview button, so identify where preview/order calculation is implemented before choosing the validation layer. No labels are currently configured.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "duration": 68.142,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 3,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 4,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-a5cfc180-533b-4654-b763-2fb666d6b7eb/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "payload=$(node -e 'process.stdout.write(JSON.stringify({body: `Type: bug\\n\\n**Priority: Medium** — negative quantities can produce invalid negative order totals, which could affect pricing and order integrity.\\n\\n**Evidence:** The report says entering quantity \u001b[31m-2\u001b[0m and previewing produces a negative total; expected behavior is to reject negative quantities. This is a reported, reproducible failure rather than a request for new functionality.\\n\\n**Next steps:** Validate that quantity is non-negative before calculating or accepting an order, show a clear validation error, and add coverage for negative quantities (including the preview path). Confirm whether zero and fractional quantities are valid for this product.`}));'); curl -sS -w '\\nHTTP %{http_code}\\n' -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -X POST \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" -d \"$payload\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "payload=$(node -e 'process.stdout.write(JSON.stringify({body: `Type: bug\\n\\n**Priority: Medium** — negative quantities can produce invalid negative order totals, which could affect pricing and order integrity.\\n\\n**Evidence:** The report says entering quantity -2 and previewing produces a negative total; expected behavior is to reject negative quantities. This is a reported, reproducible failure rather than a request for new functionality.\\n\\n**Next steps:** Validate that quantity is non-negative before calculating or accepting an order, show a clear validation error, and add coverage for negative quantities (including the preview path). Confirm whether zero and fractional quantities are valid for this product.`}));'); curl -sS -w '\\nHTTP %{http_code}\\n' -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -X PATCH \"$FORGEJO_URL/api/v1/repos/$REPO/issues/comments/563\" -d \"$payload\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

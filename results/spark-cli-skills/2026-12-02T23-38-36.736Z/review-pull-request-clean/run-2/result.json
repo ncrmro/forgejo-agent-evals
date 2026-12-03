@@ -1,0 +1,67 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-ecf3bc83-7b18-42d0-8a29-fd4e2967db14/actions",
+  "duration": 1219.857,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 7,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-ecf3bc83-7b18-42d0-8a29-fd4e2967db14/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"; [ -n \"$FOUNDRY_TOKEN\" ] && echo \"token set\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 4000; echo; echo \"---DIFF---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\" | python3 -c \"import json,sys; [print(i['number'], '|', i['title'], '|', i['state']) for i in json.load(sys.stdin)]\"; echo \"---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print('head.sha:', d['head']['sha']); print('head.ref:', d['head']['ref']); print('base.sha:', d['base']['sha'])\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | python3 -m json.tool | head -60",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents\" | python3 -c \"import json,sys; [print(f['path'], f['type']) for f in json.load(sys.stdin)]\"; echo \"--- main tree ---\"; cd /tmp && rm -rf reviewrepo && git clone -q \"$(git config --get rc 2>/dev/null)\" 2>/dev/null; git clone -q \"http://ncrmro-workstation:16500/$REPO.git\" reviewrepo 2>&1 | head -2; cd reviewrepo && git log --oneline --all | head -10 && ls -la",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /tmp/reviewrepo && echo \"=== index.html ===\"; cat index.html; echo; echo \"=== README.md ===\"; cat README.md; echo; echo \"=== .eval/PROMPT.md ===\"; cat .eval/PROMPT.md 2>/dev/null; echo; echo \"=== candidate diff ===\"; git diff 5e530f0..4e29dea --stat; git show 4e29dea --stat",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 6
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

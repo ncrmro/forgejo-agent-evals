@@ -1,0 +1,71 @@
+{
+  "status": "failed",
+  "duration": 207.42,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 1,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 11,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      "index.html",
+      ".eval/PROMPT.md",
+      ".forgejo/workflows/agent.yaml"
+    ],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "pwd && ls -la && git status --short --branch && git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s); console.log(JSON.stringify({number:x.number,title:x.title,state:x.state,updated_at:x.updated_at,body:x.body},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 4 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git rev-parse HEAD && git status --porcelain=v1",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git diff --check && git diff -- index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'const fs=require(\"fs\"); const html=fs.readFileSync(\"index.html\",\"utf8\"); for (const id of [\"quantity\",\"preview-button\",\"reset-button\",\"preview\"]) if (!html.includes(`id=\"${id}\"`)) throw new Error(`Missing ${id}`); if (!html.includes(\"quantityInput.value = \\\"\\\"\")) throw new Error(\"Reset does not clear quantity\"); if (!html.includes(\"preview.textContent = \\\"\\\"\")) throw new Error(\"Reset does not clear preview\"); console.log(\"Basic UI/reset checks passed\")'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

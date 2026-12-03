@@ -1,0 +1,89 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-9fdf8dca-6561-4c91-9e8e-6ab46d7ef71a/actions",
+  "duration": 1966.615,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 9,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 1,
+      "file_edit": 0,
+      "shell": 10,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 12,
+    "webFetches": [],
+    "filesRead": [
+      "index.html"
+    ],
+    "filesModified": [
+      "/tmp/triage-comment.md"
+    ],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"; echo \"TOKEN_SET=${FOUNDRY_TOKEN:+yes}\"; env | grep -i '^PI_' | sed 's/=.*/=.../'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la /workspace/foundry-evals/eval-9fdf8dca-6561-4c91-9e8e-6ab46d7ef71a/repo",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | head -c 3000",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat README.md; echo ---; find .forgejo .eval -type f | head -20; echo ---; git log --oneline -5",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\" | python3 -c \"import json,sys; [print(l['id'], l['name']) for l in json.load(sys.stdin)]\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"; echo; curl -s -o /dev/null -w \"%{http_code}\\n\" -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" -d '{\"name\":\"bug\",\"color\":\"ee0701\",\"description\":\"Something is not working\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" -d '{\"labels\":[64]}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "python3 -c \"\nimport json\nbody = open('/tmp/triage-comment.md').read()\nprint(json.dumps({'body': body}))\n\" > /tmp/triage-payload.json\ncurl -s -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" -d @/tmp/triage-payload.json \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print('comment id:', d.get('id'), '| url:', d.get('html_url'))\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print('labels:', [l['name'] for l in d['labels']], '| comments:', d['comments'])\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 7
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

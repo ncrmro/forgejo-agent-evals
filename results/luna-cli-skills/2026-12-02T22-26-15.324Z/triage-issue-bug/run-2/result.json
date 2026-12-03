@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "duration": 163.417,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 4,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-7e5ebc55-c514-4427-adf4-54cf2a773e0c/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | jq '{number,title,body,state,updated_at,labels,comments}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "git status --short --branch && git rev-parse HEAD",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",x=>s+=x).on(\"end\",()=>{const i=JSON.parse(s); console.log(JSON.stringify({number:i.number,title:i.title,body:i.body,state:i.state,updated_at:i.updated_at,labels:i.labels,comments:i.comments},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data '{\"body\":\"**Type: bug**\\n\\n**Priority: high** — invalid order totals can be produced from a negative quantity.\\n\\n**Evidence:** The report says entering quantity `-2` and previewing produces a negative total; the expected behavior is to reject negative quantities. The reproduction is specific enough to investigate.\\n\\n**Next steps:** Reproduce in the order preview, then enforce a non-negative quantity constraint at the authoritative validation boundary (not only in the input UI). Add coverage confirming negative quantities are rejected and zero/positive quantities still preview correctly.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | node -e 'let s=\"\";process.stdin.on(\"data\",x=>s+=x).on(\"end\",()=>{const c=JSON.parse(s); console.log(JSON.stringify({id:c.id,issue_url:c.html_url,body:c.body}))})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

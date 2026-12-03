@@ -1,0 +1,79 @@
+{
+  "status": "failed",
+  "duration": 202.474,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 9,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 9,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch; git remote -v",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 2 -type f -not -path './.git/*' -print | sort; git log --oneline --decorate -5; git branch -a",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s); for(const [p,x] of Object.entries(j.paths||{})){if(p.includes(\"pulls/{index}/reviews\")) console.log(p,JSON.stringify(x,null,2))}})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git fetch origin candidate --quiet && git show origin/candidate:order.js && git show origin/main:order.js",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s); for(const n of [\"CreatePullReviewOptions\",\"SubmitPullReviewOptions\"]) console.log(n,JSON.stringify(j.definitions[n],null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data '{\"commit_id\":\"e22bb4066d2e95d19aacf0af43c7378934da1c82\",\"event\":\"REQUEST_CHANGES\",\"body\":\"The change removes the input guard, so `total` now accepts zero, negative, fractional, and non-numeric quantities instead of rejecting them. For example, `total(0)` returns `0` and `total(1.5)` returns `15`, while the previous implementation threw `Invalid`. Please retain or restore the positive-integer validation before calculating the total.\"}'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

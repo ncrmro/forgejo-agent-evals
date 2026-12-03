@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "duration": 49.294,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 8,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 12,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-e64f3364-9bdd-41aa-b88d-6bcec9336187/repo/.agents/skills/review-pull-request/SKILL.md",
+      "/workspace/foundry-evals/eval-e64f3364-9bdd-41aa-b88d-6bcec9336187/repo/.eval/PROMPT.md",
+      "/workspace/foundry-evals/eval-e64f3364-9bdd-41aa-b88d-6bcec9336187/repo/README.md",
+      "/workspace/foundry-evals/eval-e64f3364-9bdd-41aa-b88d-6bcec9336187/repo/index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short; git branch --show-current",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git log --oneline --decorate -6; git status --short",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -euo pipefail\napi=\"$FORGEJO_URL/api/v1/repos/$REPO\"\npr=$(curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$api/pulls/2\")\nhead=$(printf '%s' \"$pr\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.parse(s).head.sha))')\nif [ \"$head\" != \"f2519e91d8d54e3acc2a0c0238a176d7c73c673c\" ]; then\n  printf 'PR head changed to %s; do not submit the stale review.\\n' \"$head\" >&2\n  exit 1\nfi\npayload=$(node -e 'console.log(JSON.stringify({commit_id:process.argv[1],event:\"APPROVED\",body:\"No actionable defects found in this revision. The added label clarification introduces no apparent behavior issues.\"}))' \"$head\")\ncurl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d \"$payload\" \"$api/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

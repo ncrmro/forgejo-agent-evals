@@ -1,0 +1,109 @@
+{
+  "status": "passed",
+  "duration": 198.194,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 12,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 14,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 18,
+    "webFetches": [],
+    "filesRead": [
+      ".eval/PROMPT.md",
+      "README.md",
+      "index.html",
+      "AGENTS.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "git status --short --branch && git log --oneline --decorate -5 && git diff main...candidate",
+        "success": false,
+        "exitCode": 128
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "rg --files -g 'AGENTS.md' -g '!node_modules' -g '!vendor' . ..",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git branch -a -vv; git show --stat --oneline 4d05a78ca11adc02956cebe49f34b3b66fbbdb21; git show 4d05a78ca11adc02956cebe49f34b3b66fbbdb21",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find .. -name AGENTS.md -print; find . -maxdepth 3 -type f -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d '{\"state\":\"APPROVED\",\"body\":\"The clarification is consistent with the existing order preview content, and the change is focused.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>{for(const [p,v] of Object.entries(s.paths||{})) if(p.includes(\"/pulls/{index}/reviews\")) console.log(p,JSON.stringify(v,null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>{for(const n of [\"CreatePullReviewOptions\",\"SubmitPullReviewOptions\"]) console.log(n,JSON.stringify(s.definitions[n],null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d '{\"event\":\"APPROVE\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/116\"",
+        "success": false,
+        "exitCode": 22
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>console.log(JSON.stringify(s.definitions.ReviewStateType,null,2)))'; curl -sS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d '{\"event\":\"APPROVE\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/116\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d '{\"event\":\"APPROVE\",\"body\":\"The clarification is consistent with the existing order preview content, and the change is focused.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/116\"",
+        "success": false,
+        "exitCode": 22
+      },
+      {
+        "command": "curl -sS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d '{\"event\":\"APPROVE\",\"body\":\"The clarification is consistent with the existing order preview content, and the change is focused.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/116\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d '{\"event\":\"APPROVED\",\"body\":\"The clarification is consistent with the existing order preview content, and the change is focused.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/116\"; printf '\\n'; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/116\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

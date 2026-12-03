@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "duration": 52.288,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 8,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 10,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-f3119bbc-ec07-4786-b6a7-d938b35e7a47/repo/.agents/skills/triage-issue/SKILL.md",
+      "README.md",
+      "index.html",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "rg --files",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "body=$(cat <<'EOF'\nType: bug\n\n**Priority:** P2 (provisional). A negative quantity produces an invalid negative order total, which can corrupt order calculations. Raise the priority if this affects live orders or financial records.\n\n**Evidence:** The report states that entering quantity `-2` and previewing produces a negative total; the expected behavior is to reject negative quantities. This describes an observed failure, not just a feature request. The checked-in `index.html` currently contains only a bare quantity input and Preview button, so the calculation/validation path is not visible in this snapshot.\n\n**Recommended next steps:**\n1. Confirm the reported behavior in the application/version where totals are calculated and capture the resulting total or an error message.\n2. Reject quantities below zero before calculating or submitting an order, and show a clear validation message. Enforce the rule at the trusted order-processing boundary as well as in the UI.\n3. Add coverage proving negative quantities are rejected and valid quantities still preview correctly. Confirm whether zero and fractional quantities are allowed; include those cases in the tests.\n4. If the reproduction is in a different build or component, link it or provide the missing setup details so the fix can be targeted.\nEOF\n); curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data \"$(node -e 'process.stdout.write(JSON.stringify({body: process.env.BODY}))' BODY=\"$body\")\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": false,
+        "exitCode": 22
+      },
+      {
+        "command": "body=$(printf '%s\\n' 'Type: bug' '' '**Priority:** P2 (provisional). A negative quantity produces an invalid negative order total, which can corrupt order calculations. Raise the priority if this affects live orders or financial records.' '' '**Evidence:** The report states that entering quantity `-2` and previewing produces a negative total; the expected behavior is to reject negative quantities. This describes an observed failure, not just a feature request. The checked-in `index.html` currently contains only a bare quantity input and Preview button, so the calculation/validation path is not visible in this snapshot.' '' '**Recommended next steps:**' '1. Confirm the reported behavior in the application/version where totals are calculated and capture the resulting total or an error message.' '2. Reject quantities below zero before calculating or submitting an order, and show a clear validation message. Enforce the rule at the trusted order-processing boundary as well as in the UI.' '3. Add coverage proving negative quantities are rejected and valid quantities still preview correctly. Confirm whether zero and fractional quantities are allowed; include those cases in the tests.' '4. If the reproduction is in a different build or component, link it or provide the missing setup details so the fix can be targeted.'); json=$(BODY=\"$body\" node -e 'process.stdout.write(JSON.stringify({body: process.env.BODY}))'); curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data \"$json\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

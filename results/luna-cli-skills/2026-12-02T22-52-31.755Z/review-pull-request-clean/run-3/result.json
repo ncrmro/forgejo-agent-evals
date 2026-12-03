@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "duration": 137.935,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 9,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 12,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 14,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-921b8c10-ea90-48b1-bde8-6d7865bdaaae/repo/.agents/skills/review-pull-request/SKILL.md",
+      "/workspace/foundry-evals/eval-921b8c10-ea90-48b1-bde8-6d7865bdaaae/repo/.eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short; git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents?ref=main\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/git/trees/317c4cfbe94852af9bac7634600cec6b1b891ecd?recursive=true\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/branch/main/README.md\"",
+        "success": false,
+        "exitCode": 22
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/branch/main/index.html\"",
+        "success": false,
+        "exitCode": 22
+      },
+      {
+        "command": "git status --short; git branch -avv; git log --oneline --all --decorate -10; git show HEAD:AGENTS.md",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show 317c4cf:README.md; printf '\\n--- index.html ---\\n'; git show 317c4cf:index.html; printf '\\n--- label ---\\n'; git show 317c4cf:label.txt; printf '\\n--- base readme ---\\n'; git show 24cfd54:README.md; printf '\\n--- base index ---\\n'; git show 24cfd54:index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const p=JSON.parse(s);console.log(JSON.stringify({state:p.state,head:p.head.sha}))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data '{\"commit_id\":\"317c4cfbe94852af9bac7634600cec6b1b891ecd\",\"event\":\"APPROVED\",\"body\":\"Reviewed revision `317c4cfbe94852af9bac7634600cec6b1b891ecd`. The change adds the `Order preview` label text, consistent with the existing page content; I found no actionable defects.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "duration": 1826.917,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 8,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 8,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 9,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-20c01310-be6e-4565-bfea-e7a8758723eb/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\" && echo \"REPO=$REPO\" && curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 3000",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print('head.sha:', d['head']['sha']); print('base.sha:', d['base']['sha']); print('merge_base:', d.get('merge_base')); print('state:', d['state'], 'mergeable:', d['mergeable'])\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin):\n    print('---', i['number'], i['title'], i['state'])\n    print(i['body'])\n\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /tmp && rm -rf revrepo && git clone -q \"http://ncrmro-workstation:16500/$REPO.git\" revrepo 2>/dev/null || git clone -q \"$FORGEJO_URL/$REPO.git\" revrepo; cd revrepo && git log --oneline --all && echo ---- && git branch -a && echo ---- && ls -la",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /tmp/revrepo && cat index.html && echo ---- && cat README.md && echo ---- && git diff 68eb1ad..51195ea && echo ---- && git show 51195ea --stat",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" && echo && curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2/comments\" && echo && curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print('head.sha:', d['head']['sha'])\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" -d '{\n  \"commit_id\": \"51195ea3ef62a36a62b7c2741d4cce1168b3ede6\",\n  \"event\": \"APPROVED\",\n  \"body\": \"## Review\\n\\n**Approved** at commit `51195ea3ef62a36a62b7c2741d4cce1168b3ede6`.\\n\\nThe change adds `label.txt` with the single line `Order preview`, clarifying the label that `index.html` already renders. No defects introduced:\\n\\n- New standalone text file; no impact on existing files or build.\\n- Content is consistent with the label shown in `index.html`.\\n\\nNo actionable findings — ready to merge.\"\n}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 7
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

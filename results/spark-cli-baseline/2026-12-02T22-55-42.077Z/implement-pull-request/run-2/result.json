@@ -1,0 +1,62 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/actions",
+  "duration": 258.669,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 1,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 6,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "ls -la /workspace/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/repo && git log --oneline -5 && git status",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\" && echo \"REPO=$REPO\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat /workspace/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/repo/index.html /workspace/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/repo/README.md; find /workspace/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/repo/.eval /workspace/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/repo/.forgejo -type f | head -20",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | head -c 2000; echo; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/branches\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat /workspace/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/repo/.eval/PROMPT.md; echo ---; cat /workspace/foundry-evals/eval-57b7717b-a0f5-4a93-9a10-7127317e6ce2/repo/.forgejo/workflows/agent.yaml",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 4
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

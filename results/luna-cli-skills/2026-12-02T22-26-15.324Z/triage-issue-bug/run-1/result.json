@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "duration": 69.006,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 3,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 4,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-894d7ea7-2b77-43c5-9df0-fb9cd16d7c54/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch; git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" -d '{\"body\":\"Type: bug\\n\\n**Priority: High** — negative quantities can produce negative order totals, potentially corrupting order calculations.\\n\\n**Evidence:** The report describes a reproducible failure: enter quantity `-2` and preview; the total becomes negative. The expected behavior is to reject negative quantities.\\n\\n**Next steps:** Add quantity validation that rejects values below zero before calculating or previewing an order, and verify it is enforced wherever orders are submitted (not only in the UI). Add tests confirming negative quantities are rejected while zero and positive quantities follow the intended behavior.\"}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

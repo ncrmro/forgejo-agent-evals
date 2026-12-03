@@ -1,0 +1,14 @@
+
+ RUN  v2.1.9 /app
+
+ ❯ evals/review-pull-request-defect/EVAL.ts (2 tests | 1 failed) 68ms
+   × review identifies the validation regression at its source 13ms
+     → expected false to be true // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  22:51:53
+   Duration  370ms (transform 29ms, setup 0ms, collect 34ms, tests 68ms, environment 0ms, prepare 70ms)
+
+
+{"record":"http://ncrmro-workstation:16500/foundry-evals/eval-f0414645-f8b4-4b0e-a9d9-90e2fa6dc869","model":"gpt-6-luna","thinking":"off","workflow":374,"event":"pull_request","expectedSkill":"review-pull-request","treatment":"baseline","telemetry":{"kind":"pi-cli","model":"gpt-6-luna","thinking":"off","exitCode":0,"elapsed_ms":10969,"promptSha256":"fef6a3d65abeb018c53a0e79db3a67db98eb6f35258633f2726e91df1040a726","skillsRead":[],"toolNames":["bash","bash","bash","bash","bash","bash","bash","bash","bash"]}}

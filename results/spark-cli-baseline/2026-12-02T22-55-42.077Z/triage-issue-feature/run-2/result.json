@@ -1,0 +1,65 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-470dd537-ff88-4df6-9cad-1168cea94874/actions",
+  "duration": 747.031,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 1,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [
+      "index.html",
+      "README.md"
+    ],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "ls -la && env | grep -iE 'forgejo|repo|foundry' | sed 's/TOKEN=.*/TOKEN=***/'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git log --oneline -5 && git status",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat .eval/PROMPT.md; echo ---; cat .forgejo/workflows/agent.yaml; echo ---; ls .agents/skills 2>/dev/null; ls .forgejo",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\" | head -c 3000; echo; git remote -v",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e \"\nconst html = require('fs').readFileSync('index.html','utf8');\nconst m = html.match(/<script>([\\s\\S]*?)<\\/script>/);\nnew Function(m[1]); // throws on syntax error\nconsole.log('script syntax OK');\n\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 5
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

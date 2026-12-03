@@ -1,0 +1,70 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-b2561d97-1842-42b6-9f23-6ed0409f0dcf/actions",
+  "duration": 991.49,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 1,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 9,
+    "webFetches": [],
+    "filesRead": [
+      "index.html",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "ls -la && git log --oneline -5 && cat .agents/skills 2>/dev/null",
+        "success": false,
+        "exitCode": 1
+      },
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\" && echo \"REPO=$REPO\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la .eval .forgejo .forgejo/workflows 2>/dev/null && cat .eval/PROMPT.md 2>/dev/null; cat README.md",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | head -c 1200; echo; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO\" | python3 -c \"import json,sys; d=json.load(sys.stdin); print(d['full_name'], d['default_branch'])\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git checkout -b fix/reject-negative-quantity && git add index.html && git commit -m \"Reject negative quantities in order preview\n\nEntering a negative quantity (e.g. -2) and clicking Preview produced a\nnegative order total. The preview now validates the quantity before\ncomputing the total and shows an error for missing, malformed, or\nnegative values.\n\nFixes #1\" && git push -u origin fix/reject-negative-quantity",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e \"\nconst UNIT_PRICE = 10;\nfunction preview(raw) {\n  raw = String(raw).trim();\n  const quantity = Number(raw);\n  if (raw === '' || !Number.isFinite(quantity) || quantity < 0) {\n    return 'Error: quantity must be a non-negative number.';\n  }\n  return 'Total: ' + (quantity * UNIT_PRICE).toFixed(2);\n}\nconsole.log('-2  ->', preview('-2'));\nconsole.log('3   ->', preview('3'));\nconsole.log('0   ->', preview('0'));\nconsole.log('abc ->', preview('abc'));\nconsole.log('\\\"\\\"  ->', preview(''));\n\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 6
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

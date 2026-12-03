@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "duration": 60.224,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 3,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 9,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-b79f29bb-daac-46ab-8cc5-c60c0f208b89/repo/.agents/skills/triage-issue/SKILL.md",
+      "/workspace/foundry-evals/eval-b79f29bb-daac-46ab-8cc5-c60c0f208b89/repo/README.md",
+      "/workspace/foundry-evals/eval-b79f29bb-daac-46ab-8cc5-c60c0f208b89/repo/index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; pwd; git status --short",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git rev-parse HEAD && git status --short",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "rg --files -g '!node_modules' | head -80",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data-binary '{\"body\":\"**Type: bug**\\n\\n**Priority: Medium.** The issue reports that entering quantity `-2` and previewing produces a negative order total. This is an observed failure, not just a request for new behavior; the expected behavior is to reject negative quantities. The impact beyond previewing (for example, whether such totals can be submitted or persisted) is not specified.\\n\\n**Recommended next steps:** Reproduce the `-2` preview, then validate quantity as non-negative before calculating or displaying a total and show a clear validation error instead of a negative total. Add regression coverage for negative quantities, plus valid zero and positive quantities. Confirm whether negative quantities can reach order submission so the fix can cover that path too.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

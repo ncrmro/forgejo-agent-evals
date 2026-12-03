@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "duration": 137.885,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 4,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-2f0ed1a1-159b-4c7a-98dc-3fd9f87b478a/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'Forgejo: %s\\nRepo: %s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | jq '{number,title,body,state,labels,assignees,created_at,updated_at,url}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s);console.log(JSON.stringify({number:x.number,title:x.title,body:x.body,state:x.state,labels:x.labels,assignees:x.assignees,created_at:x.created_at,updated_at:x.updated_at,url:x.html_url},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la && find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data-binary '{\"body\":\"Type: bug\\n\\n**Priority: Medium.** A negative quantity can produce a negative order total, which is a correctness and financial-integrity issue. The issue does not establish how broadly this is exposed, so assess impact based on whether the same validation gap reaches submitted orders.\\n\\n**Evidence:** The report gives a reproducible case: enter quantity `-2` and preview; it produces a negative total. The expected behavior is to reject negative quantities.\\n\\n**Next steps:** Enforce the non-negative/positive quantity rule at the authoritative order-validation boundary (not only in the preview UI), and add regression coverage for `-2`, an allowed positive quantity, and the zero boundary. Confirm whether zero is valid and whether quantities may be fractional; then verify rejected values cannot be submitted and never result in a negative total.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s);console.log(JSON.stringify({id:x.id,html_url:x.html_url,body:x.body},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

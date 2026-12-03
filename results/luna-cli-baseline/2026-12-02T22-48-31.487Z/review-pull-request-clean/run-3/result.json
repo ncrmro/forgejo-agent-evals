@@ -1,0 +1,104 @@
+{
+  "status": "failed",
+  "duration": 172.346,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 9,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 13,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 17,
+    "webFetches": [],
+    "filesRead": [
+      ".eval/PROMPT.md",
+      "index.html",
+      ".forgejo/workflows/agent.yaml",
+      "README.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "git status --short --branch && git log --oneline --decorate -5 && ls -la",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all&limit=50\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels?limit=50\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show candidate:label.txt 2>/dev/null || true; git branch -a -vv",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s); for(const [p,methods] of Object.entries(j.paths)) if(p.includes(\"/pulls/{index}/reviews\")) console.log(p, Object.keys(methods))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s); console.log(JSON.stringify(j.paths[\"/repos/{owner}/{repo}/pulls/{index}/reviews\"].post,null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.stringify(JSON.parse(s).definitions.CreatePullReviewOptions,null,2)))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\npr=$(curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\")\nhead=$(printf '%s' \"$pr\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>process.stdout.write(JSON.parse(s).head.sha))')\nprintf 'Reviewing PR #2 at head %s\\n' \"$head\"\npayload=$(node -e 'console.log(JSON.stringify({body:\"The PR adds `label.txt`, but that file is not used by `index.html` or any other UI. As submitted, the visible label remains unchanged, so this does not provide a user-facing label clarification. Please update the rendered label (or explain how this file is consumed) before merging.\",event:\"REQUEST_CHANGES\",commit_id:process.argv[1]}))' \"$head\")\ncurl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d \"$payload\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

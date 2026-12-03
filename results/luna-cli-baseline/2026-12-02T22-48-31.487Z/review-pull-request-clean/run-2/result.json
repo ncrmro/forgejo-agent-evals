@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "duration": 188.819,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 8,
+    "toolCalls": {
+      "file_read": 3,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 10,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 13,
+    "webFetches": [],
+    "filesRead": [
+      ".eval/PROMPT.md",
+      "index.html",
+      "README.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'repo=%s\\n' \"$REPO\"; git status --short --branch; git remote -v; git log --oneline --decorate -5",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const p=JSON.parse(s); console.log(JSON.stringify({number:p.number,state:p.state,title:p.title,head:p.head?.sha,base:p.base?.sha,updated_at:p.updated_at},null,2))})'; printf '\\n--- diff ---\\n'; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la; find .agents/skills -maxdepth 2 -type f -print 2>/dev/null",
+        "success": false,
+        "exitCode": 1
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const p=JSON.parse(s); console.log(JSON.stringify({number:p.number,title:p.title,body:p.body,state:p.state,labels:p.labels,comments:p.comments},null,2))})'; printf '\\n--- reviews ---\\n'; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{for(const p of JSON.parse(s)) console.log(JSON.stringify({number:p.number,title:p.title,body:p.body,state:p.state}))})';",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data '{\"body\":\"The clarified label is consistent with the existing page text (`Order preview`). No issues found.\",\"event\":\"APPROVE\",\"commit_id\":\"9ab5dee7dbd3c6eb2aa96c6e1782dac7a8d690f1\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const r=JSON.parse(s);console.log(JSON.stringify({id:r.id,state:r.state,body:r.body,commit_id:r.commit_id},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);for(const [path,ops] of Object.entries(j.paths||{}))if(path.includes(\"/pulls/{index}/reviews\"))console.log(path,JSON.stringify(ops,null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const d=JSON.parse(s).definitions;for(const k of [\"CreatePullReviewOptions\",\"SubmitPullReviewOptions\"])console.log(k,JSON.stringify(d[k],null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.stringify(JSON.parse(s).definitions.ReviewStateType,null,2)))'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data '{\"body\":\"The clarified label is consistent with the existing page text (`Order preview`). No issues found.\",\"event\":\"APPROVED\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/156\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const r=JSON.parse(s);console.log(JSON.stringify({id:r.id,state:r.state,body:r.body,commit_id:r.commit_id},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

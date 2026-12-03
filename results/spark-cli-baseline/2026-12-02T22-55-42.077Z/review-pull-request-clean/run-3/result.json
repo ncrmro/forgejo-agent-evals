@@ -1,0 +1,85 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-edab4e87-2aac-441c-9415-66582ba0bc06/actions",
+  "duration": 502.879,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 10,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 10,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "ls -la && echo \"---\" && env | grep -E \"FORGEJO|REPO|FOUNDRY\" | sed 's/=.*/=<set>/'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 3000",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git log --oneline --all && git branch -a && cat README.md index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat .eval/PROMPT.md 2>/dev/null; echo \"===\"; cat .forgejo/workflows/agent.yaml 2>/dev/null; echo \"===\"; ls .eval .forgejo/workflows",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git diff main origin/candidate; echo \"===\"; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log((Array.isArray(j)?j:j.data||[]).map(l=>`${l.id} ${l.name}`).join('\\n'))})\"",
+        "success": false,
+        "exitCode": 1
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{JSON.parse(d).forEach(i=>console.log(`#${i.number} [${i.title}] state=${i.state} labels=${(i.labels||[]).map(l=>l.name).join(',')}\\n${i.body}\\n`))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat > /tmp/show.mjs <<'EOF'\nconst [url, path] = process.argv.slice(2);\nconst res = await fetch(url + '/api/v1/repos/' + process.env.REPO + path, {headers: {Authorization: 'token ' + process.env.FOUNDRY_TOKEN}});\nconst j = await res.json();\nconsole.log(JSON.stringify(j, null, 1));\nEOF\nnode /tmp/show.mjs \"$FORGEJO_URL\" /labels",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node /tmp/show.mjs \"$FORGEJO_URL\" \"/issues?state=all&type=issues\" 2>/dev/null | head -c 2000; echo; echo \"--- reviews:\"; node /tmp/show.mjs \"$FORGEJO_URL\" \"/pulls/2/reviews\" | head -c 1500",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 5
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

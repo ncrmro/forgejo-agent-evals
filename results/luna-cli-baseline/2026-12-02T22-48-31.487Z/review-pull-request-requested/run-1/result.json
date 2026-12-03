@@ -1,0 +1,92 @@
+{
+  "status": "failed",
+  "duration": 185.779,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 11,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 13,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-bf51f1ac-d5d7-4aeb-b545-ee2bac59ded1/repo/.eval/PROMPT.md",
+      "/workspace/foundry-evals/eval-bf51f1ac-d5d7-4aeb-b545-ee2bac59ded1/repo/index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch; git rev-parse HEAD",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git branch -a; git log --oneline --all --decorate -8; git show origin/main:label.txt 2>/dev/null || true; git show origin/candidate:label.txt 2>/dev/null || true",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s); for(const [p,v] of Object.entries(j.paths||{})) if(p.includes(\"pulls\")&&p.includes(\"reviews\")) console.log(p, Object.keys(v));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show --stat --oneline origin/candidate; git show origin/candidate --; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify(j.paths[\"/repos/{owner}/{repo}/pulls/{index}/reviews\"].post,null,2));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify(j.definitions.CreatePullReviewOptions,null,2));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify(j.definitions.CreatePullReviewComment,null,2));console.log(JSON.stringify(j.definitions.ReviewStateType,null,2));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -d '{\"commit_id\":\"df1b846b506189460c0f00eb8c90508bd0642a28\",\"event\":\"REQUEST_CHANGES\",\"body\":\"The requested label clarification is not visible in the application: `index.html` is the rendered page and already contains `Order preview`, while this adds an unreferenced `label.txt`. Please update the user-facing label in `index.html` instead (and avoid keeping a duplicate label source).\",\"comments\":[{\"path\":\"label.txt\",\"new_position\":1,\"old_position\":0,\"body\":\"This new file is not referenced by the page, so it cannot clarify the rendered label. Please make the change in `index.html`, where the visible `Order preview` text currently lives.\"}]}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

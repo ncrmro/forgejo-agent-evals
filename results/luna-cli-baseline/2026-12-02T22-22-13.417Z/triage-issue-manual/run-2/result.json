@@ -1,0 +1,59 @@
+{
+  "status": "failed",
+  "duration": 90.364,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la; find . -maxdepth 2 -type f -not -path './.git/*' | sort",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" -d '{\"body\":\"### Triage\\n\\nThis is a reproducible input-validation bug: a quantity of `-2` is accepted and produces a negative order total. The issue is scoped to quantity validation; impact/priority is not established from the report alone.\\n\\n### Recommended next steps\\n\\n1. Reproduce in the order preview and trace where quantities are accepted and totals are calculated.\\n2. Reject quantities below zero at the authoritative validation boundary (not only in the UI), before calculating or saving an order. Return a clear validation error and ensure the total cannot become negative.\\n3. Add regression coverage for `-2` through preview and submission, plus valid positive quantities. Confirm and document whether zero and fractional quantities are allowed, then test those boundary cases too.\\n4. Check other order entry paths use the same validation and that existing orders/data are unaffected.\\n\\nNo priority label applied pending impact information.\"}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

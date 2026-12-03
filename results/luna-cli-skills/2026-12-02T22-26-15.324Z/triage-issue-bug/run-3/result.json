@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "duration": 147.812,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 3,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 4,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-ee2a1550-15ac-4274-9e18-cdfe46d0cef3/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | jq '{number,title,state,body,updated_at,labels,comments}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s); console.log(JSON.stringify({number:x.number,title:x.title,state:x.state,body:x.body,updated_at:x.updated_at,labels:x.labels,comments:x.comments},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'const body={body:\"**Type: bug**\\n\\n**Priority: High** — Negative quantities can produce negative order totals, which can corrupt order pricing.\\n\\n**Evidence:** The report says entering quantity `-2` and previewing produces a negative total; the expected behavior is to reject negative quantities. The reproduction is specific enough to investigate.\\n\\n**Next steps:** Trace quantity validation in the preview and order-submission paths, reject values below zero at the authoritative validation boundary (and provide a clear UI error), then add regression coverage for negative, zero, and positive quantities.\"}; process.stdout.write(JSON.stringify(body))' | curl -sS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data-binary @- \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let x;try{x=JSON.parse(s)}catch{console.error(s);process.exit(1)};console.log(JSON.stringify({id:x.id,issue_url:x.html_url,body:x.body},null,2));if(!x.id)process.exit(1)})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

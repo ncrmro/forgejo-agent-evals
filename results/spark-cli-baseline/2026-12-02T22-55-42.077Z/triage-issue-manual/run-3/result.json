@@ -1,0 +1,70 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-53cc7bd6-02dc-4c94-82a5-d3cb8113707b/actions",
+  "duration": 745.097,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 0,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 7,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 7,
+    "webFetches": [],
+    "filesRead": [],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"; ls -la; cat .forgejo/workflows/agent.yaml 2>/dev/null",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | head -c 4000",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat README.md index.html; echo ---; ls .eval; cat .eval/* 2>/dev/null | head -50",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cat -A index.html; echo ---; git log --oneline -5; echo ---; cat AGENTS.md",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\" | head -c 2000; echo; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | head -c 1000",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" -d '{\"name\":\"bug\",\"color\":\"ee0701\",\"description\":\"Something is not working\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/labels\" | head -c 400",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -X PUT -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" -d '{\"labels\":[62]}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/labels\" | head -c 300",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 6
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

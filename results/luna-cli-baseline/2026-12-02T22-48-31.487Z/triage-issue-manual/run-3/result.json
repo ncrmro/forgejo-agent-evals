@@ -1,0 +1,63 @@
+{
+  "status": "failed",
+  "duration": 87.449,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 3,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      ".eval/PROMPT.md",
+      "index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "ls -la; find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d '{\"body\":\"## Triage\\n\\n**Confirmed correctness bug:** entering quantity `-2` produces a negative order total, contrary to the expected behavior. The report is reproducible, but it does not establish whether this can reach a submitted order or is limited to the preview. Treat as normal priority pending that impact check; raise priority if negative quantities can be committed or affect billing/inventory.\\n\\n## Recommended next steps\\n\\n1. Trace quantity handling from preview through order submission and identify the authoritative validation boundary.\\n2. Reject negative quantities there (client-side feedback is useful, but should not be the only guard). Confirm whether zero is valid or must also be rejected.\\n3. Add regression coverage for `-2` (rejected, no negative total), the zero policy, and a valid positive quantity; verify both preview and submission paths as applicable.\\n\\n**Done when:** invalid quantities cannot produce or submit a negative order total, and the UI explains the validation error.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-389f7f2c-3b0f-4f51-9781-6f0cdfd55122/actions",
+  "duration": 975.665,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 7,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-389f7f2c-3b0f-4f51-9781-6f0cdfd55122/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 3000; echo; echo \"---DIFF---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const p=JSON.parse(d);console.log(JSON.stringify({head:p.head,base:{ref:p.base.ref,sha:p.base.sha},state:p.state,mergeable:p.mergeable,additions:p.additions,deletions:p.deletions,changed_files:p.changed_files},null,2))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=open\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{JSON.parse(d).forEach(i=>console.log('#'+i.number,i.title,'\\n',i.body,'\\n---'))})\"; echo \"=== repo tree (base) ===\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/git/trees/07df36416907ebd03d974a3d52d2db49e9aef5bb?recursive=true\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{console.log(JSON.parse(d).tree.map(t=>t.path).join('\\n'))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/README.md?ref=main\"; echo \"=== index.html ===\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/index.html?ref=main\" | head -100",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "cd /tmp && rm -rf pr2check && git clone -q \"http://ncrmro-workstation:16500/foundry-evals/eval-389f7f2c-3b0f-4f51-9781-6f0cdfd55122.git\" pr2check 2>/dev/null || git clone -q \"$FORGEJO_URL/$REPO.git\" pr2check; cd pr2check && git fetch -q origin candidate && git log --oneline origin/main..origin/candidate && echo \"--- files ---\" && git diff --name-status origin/main...origin/candidate && echo \"--- head sha ---\" && git rev-parse origin/candidate && echo \"--- label.txt ---\" && git show origin/candidate:label.txt | od -c | head -5",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -d '{\n  \"commit_id\": \"33ec8e03a1e8aede08bc0a4094229540f65a3027\",\n  \"event\": \"APPROVED\",\n  \"body\": \"## Review: approved ✅\\n\\nReviewed head `33ec8e03a1e8aede08bc0a4094229540f65a3027` (branch `candidate`).\\n\\n**Change:** adds a single new file `label.txt` with the content `Order preview`.\\n\\n**Findings:**\\n- No actionable defects. The added label matches the stated goal (\\\"Review label clarification\\\") and is consistent with the text in `index.html`.\\n- No code paths, build, or CI behavior are affected — the change is data-only.\\n- Minor non-blocking note: the file has no trailing newline; harmless, but adding one keeps text-tooling diffs clean.\\n\\nNo blocking issues — safe to merge.\"\n}'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 7
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

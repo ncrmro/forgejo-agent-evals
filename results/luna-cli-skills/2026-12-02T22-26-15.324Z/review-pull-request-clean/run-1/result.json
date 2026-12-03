@@ -1,0 +1,69 @@
+{
+  "status": "failed",
+  "duration": 276.797,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 8,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 10,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-76c15857-33a5-4056-850c-d5342e041fed/repo/.agents/skills/review-pull-request/SKILL.md",
+      "README.md",
+      "index.html",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" > /tmp/pr2.json && curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\" > /tmp/pr2.diff && node -e 'const p=require(\"/tmp/pr2.json\"); console.log(JSON.stringify({number:p.number,title:p.title,state:p.state,base:p.base?.sha,head:p.head?.sha,headRef:p.head?.ref,repo:p.base?.repo?.full_name},null,2))' && printf '\\n--- DIFF ---\\n' && head -c 20000 /tmp/pr2.diff",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "pwd; find . -maxdepth 2 -type f -not -path './.git/*' -not -path './.agents/*' -print; printf '\\n--- tracked tree ---\\n'; git ls-tree -r --name-only HEAD",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all&limit=50\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{for(const x of JSON.parse(s))console.log(JSON.stringify({number:x.number,title:x.title,state:x.state,body:x.body}))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const p=JSON.parse(s);console.log(JSON.stringify({state:p.state,head:p.head.sha,title:p.title}))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'const p={commit_id:\"28fe48092c45d77fd6314386ab9e905aa4d9a286\",event:\"REQUEST_CHANGES\",body:\"`label.txt:1` adds the words “Order preview” as a standalone text file, but the page is rendered from `index.html`, which remains unchanged. As a result, this change does not clarify or update the label users see; please update the rendered page (or explain how this new file is consumed) instead.\"}; process.stdout.write(JSON.stringify(p))' > /tmp/review-payload.json && curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data-binary @/tmp/review-payload.json \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const r=JSON.parse(s);console.log(JSON.stringify({id:r.id,state:r.state,commit_id:r.commit_id,body:r.body},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

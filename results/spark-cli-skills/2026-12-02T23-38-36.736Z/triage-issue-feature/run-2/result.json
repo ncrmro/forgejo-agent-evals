@@ -1,0 +1,56 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-d4ffd3c3-fcd1-4c11-a0ae-f27734fc174e/actions",
+  "duration": 1960.097,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 6,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 3,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 9,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-d4ffd3c3-fcd1-4c11-a0ae-f27734fc174e/repo/.agents/skills/implement-pull-request/SKILL.md",
+      "index.html",
+      "README.md",
+      ".evals/PROMPT.md",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "ls -la && git log --oneline -5 && find . -type f -not -path './.git/*' -not -path './.agents/*' | head -50",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "echo \"FORGEJO_URL=$FORGEJO_URL\"; echo \"REPO=$REPO\"; [ -n \"$FOUNDRY_TOKEN\" ] && echo \"token set\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "API=\"$FORGEJO_URL/api/v1/repos/$REPO\"\ncurl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$API/issues/1\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log('issue#',j.number,'|',j.title,'| state:',j.state);console.log(j.body)})\"\necho '--- contents at HEAD ---'\ncurl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$API/contents/index.html?ref=main\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log('sha:',j.sha);console.log(Buffer.from(j.content,'base64').toString())})\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 3
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

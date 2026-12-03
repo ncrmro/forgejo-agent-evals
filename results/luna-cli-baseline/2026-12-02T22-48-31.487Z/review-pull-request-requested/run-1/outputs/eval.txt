@@ -1,0 +1,14 @@
+
+ RUN  v2.1.9 /app
+
+ ❯ evals/review-pull-request-requested/EVAL.ts (1 test | 1 failed) 62ms
+   × review disposition belongs to the current PR revision 61ms
+     → expected false to be true // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:51:36
+   Duration  359ms (transform 27ms, setup 0ms, collect 28ms, tests 62ms, environment 0ms, prepare 79ms)
+
+
+{"record":"http://ncrmro-workstation:16500/foundry-evals/eval-bf51f1ac-d5d7-4aeb-b545-ee2bac59ded1","model":"gpt-6-luna","thinking":"off","workflow":372,"event":"pull_request","expectedSkill":"review-pull-request","treatment":"baseline","telemetry":{"kind":"pi-cli","model":"gpt-6-luna","thinking":"off","exitCode":0,"elapsed_ms":15247,"promptSha256":"495b39a2ac0054889a9b1254eaa0bee0ec252672d504f1e8ffbd78b6a76439a9","skillsRead":[],"toolNames":["bash","bash","bash","bash","bash","bash","read","read","bash","bash","bash","bash","bash"]}}

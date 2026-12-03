@@ -1,0 +1,76 @@
+{
+  "status": "failed",
+  "duration": 111.931,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 1,
+      "file_edit": 0,
+      "shell": 7,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 12,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      ".eval/PROMPT.md",
+      "index.html",
+      ".forgejo/workflows/agent.yaml"
+    ],
+    "filesModified": [
+      "index.html"
+    ],
+    "shellCommands": [
+      {
+        "command": "pwd && ls -la && find . -maxdepth 2 -type f | sort | head -100",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch; git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 5 -type f -print | sort; git ls-files",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node --input-type=module -e 'import { readFileSync } from \"node:fs\"; const html = readFileSync(\"index.html\", \"utf8\"); const js = html.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1]; if (!js) throw new Error(\"script missing\"); new Function(js); if (!html.includes(\"min=\\\"0\\\"\") || !html.includes(\"quantity < 0\")) throw new Error(\"non-negative validation missing\"); console.log(\"HTML validation script parses; minimum and negative checks are present.\");' && git diff --check && git diff -- index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const i=JSON.parse(s); console.log(JSON.stringify({number:i.number,title:i.title,state:i.state,comments:i.comments,updated_at:i.updated_at}));});'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H \"Content-Type: application/json\" --data '{\"body\":\"Added non-negative quantity validation to the preview: the input has a zero minimum, and the Preview action explicitly rejects missing or negative values with accessible feedback. Valid quantities can still be previewed.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

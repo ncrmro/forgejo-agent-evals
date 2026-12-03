@@ -1,0 +1,114 @@
+{
+  "status": "failed",
+  "duration": 167.51,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 11,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 15,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 19,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      "index.html",
+      ".eval/PROMPT.md",
+      ".forgejo/workflows/agent.yaml"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "pwd && ls -la && git status --short --branch",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git log -1 --oneline",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/commits/main\"",
+        "success": false,
+        "exitCode": 22
+      },
+      {
+        "command": "git log --oneline --decorate --all -10 && git status --porcelain=v1 && git rev-parse HEAD",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const i=JSON.parse(s); console.log(JSON.stringify({number:i.number,title:i.title,state:i.state,body:i.body,labels:i.labels,comments:i.comments,updated_at:i.updated_at},null,2))})'; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/branches/main\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels?limit=50\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/labels\" -d '{\"name\":\"bug\",\"color\":\"d73a4a\",\"description\":\"A defect that causes incorrect behavior\"}'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\ncurl -fsS -X PUT -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" -d '{\"title\":\"Reject negative order quantities\"}' >/dev/null\ncurl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/labels\" -d '{\"labels\":[55]}' >/dev/null\ncurl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" -d '{\"body\":\"Triage: this is a quantity-validation bug. The current page has no nonnegative constraint on the quantity input, so the preview path needs to reject values below zero before calculating a total. Keep zero valid if zero-item orders are allowed; do not silently clamp a negative quantity to zero. The repro is clear, so no additional information is needed.\"}'",
+        "success": false,
+        "exitCode": 22
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const i=JSON.parse(s); console.log(JSON.stringify({title:i.title,labels:i.labels,comments:i.comments,updated_at:i.updated_at}))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let x=JSON.parse(s);for(const [p,v] of Object.entries(x.paths||{})){if(p.includes(\"issues/{index}\")||p.includes(\"issues/{index}/comments\"))console.log(p,Object.keys(v))}})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let x=JSON.parse(s);for(let p of [\"/repos/{owner}/{repo}/issues/{index}\",\"/repos/{owner}/{repo}/issues/{index}/labels\",\"/repos/{owner}/{repo}/issues/{index}/comments\"]){console.log(p,JSON.stringify(x.paths[p],null,2))}})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\ncurl -fsS -X PATCH -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" -d '{\"title\":\"Reject negative order quantities\"}' >/dev/null\ncurl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/labels\" -d '{\"labels\":[55]}' >/dev/null\ncurl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" -d '{\"body\":\"Triage: this is a quantity-validation bug. The current page has no nonnegative constraint on the quantity input, so the preview path needs to reject values below zero before calculating a total. Keep zero valid if zero-item orders are allowed; do not silently clamp a negative quantity to zero. The repro is clear, so no additional information is needed.\"}'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const i=JSON.parse(s); console.log(JSON.stringify({number:i.number,title:i.title,state:i.state,labels:i.labels.map(x=>x.name),comments:i.comments,updated_at:i.updated_at},null,2))})'; git status --short --branch",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

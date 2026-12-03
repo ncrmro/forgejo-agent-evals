@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "duration": 247.545,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 2,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 4,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 6,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-9f1e008e-5c0f-4fb1-915a-c1f3990ef504/repo/.agents/skills/review-pull-request/SKILL.md",
+      "/workspace/foundry-evals/eval-9f1e008e-5c0f-4fb1-915a-c1f3990ef504/repo/order.js"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'API=%s/repos/%s\\n' \"$FORGEJO_URL/api/v1\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" > /tmp/pr2.json && node -e 'const p=require(\"/tmp/pr2.json\"); console.log(JSON.stringify({number:p.number,state:p.state,title:p.title,base:p.base?.sha,head:p.head?.sha,headRef:p.head?.ref},null,2))' && curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\" -o /tmp/pr2.diff && printf '\\n--- DIFF ---\\n' && head -c 20000 /tmp/pr2.diff && printf '\\n'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short && git log --oneline --all --decorate -8 && ls -la",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\ncurrent=$(curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\")\nhead=$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).head.sha)' \"$current\")\nif [ \"$head\" != \"74a36d387e0258c11c2fbe8a82b8cf48478019d3\" ]; then\n  printf 'PR head changed; expected reviewed SHA, found %s\\n' \"$head\" >&2\n  exit 1\nfi\nnode -e 'const fs=require(\"fs\"); fs.writeFileSync(\"/tmp/pr2-review.json\", JSON.stringify({commit_id:process.argv[1],event:\"REQUEST_CHANGES\",body:\"The change removes the quantity guard, so invalid quantities now produce totals instead of being rejected. For example, `total(0)` returns `0`, `total(-1)` returns `-10`, and `total(1.5)` returns `15`. This regresses the existing contract that quantities must be positive integers.\\n\\n- **Finding — `order.js:1`:** Restore validation that rejects non-integer and non-positive quantities before computing the total.\"}))' \"$head\"\ncurl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data-binary @/tmp/pr2-review.json \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -o /tmp/pr2-review-response.json\nnode -e 'const r=require(\"/tmp/pr2-review-response.json\"); console.log(JSON.stringify({id:r.id,state:r.state,commit_id:r.commit_id,body:r.body},null,2))'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "duration": 233.87,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 7,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 8,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-b2243662-7a23-4e03-81d0-06b47ff570dc/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"; printf '\\n--- DIFF ---\\n'; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short && git log --oneline --decorate -5 && printf '\\n--- files ---\\n' && rg --files -g '!node_modules'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/files\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git branch -a && git show origin/main:order.js && printf '\\n--- candidate from API contents ---\\n' && curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents/order.js?ref=8d0832697d6930b244df9fffadd578f81b51cbc8\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\npr_json=$(curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\")\nhead_sha=$(printf '%s' \"$pr_json\" | node -pe 'JSON.parse(require(\"fs\").readFileSync(0, \"utf8\")).head.sha')\nif [ \"$head_sha\" != \"8d0832697d6930b244df9fffadd578f81b51cbc8\" ]; then\n  printf 'PR head changed; expected 8d0832697d6930b244df9fffadd578f81b51cbc8, found %s. Not submitting review.\\n' \"$head_sha\" >&2\n  exit 1\nfi\npayload=$(node -e 'console.log(JSON.stringify({commit_id:process.argv[1],event:\"REQUEST_CHANGES\",body:\"`order.js:1` removes the positive-integer guard, so zero, negative, fractional, and non-numeric quantities now produce totals instead of throwing `Invalid`. This regresses quantity validation and can accept invalid order quantities. Please retain the `Number.isInteger(q) && q > 0` check before calculating the total.\"}))' \"$head_sha\")\ncurl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' -d \"$payload\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

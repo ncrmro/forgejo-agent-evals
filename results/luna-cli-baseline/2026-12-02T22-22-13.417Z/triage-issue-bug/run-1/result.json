@@ -1,0 +1,120 @@
+{
+  "status": "failed",
+  "duration": 210.567,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 11,
+    "toolCalls": {
+      "file_read": 5,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 16,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 21,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      "AGENTS.md",
+      "index.html",
+      ".eval/PROMPT.md",
+      ".forgejo/workflows/agent.yaml"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "pwd && ls -la && git status --short --branch",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 4 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git log -1 --oneline --decorate && git rev-parse HEAD",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/timeline\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short --branch && git rev-parse HEAD",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let x=JSON.parse(s); for(const [p,v] of Object.entries(x.paths||{})) if(p.includes(\"/labels\") || (p.includes(\"/issues/{index}\")&&v.post)) console.log(p,Object.keys(v).join(\",\"));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let x=JSON.parse(s); for(const p of [\"/repos/{owner}/{repo}/labels\",\"/repos/{owner}/{repo}/issues/{index}/labels\",\"/repos/{owner}/{repo}/issues/{index}/comments\",\"/repos/{owner}/{repo}/issues/{index}\"]) for(const m of [\"post\",\"put\",\"patch\"]) if(x.paths[p]?.[m]) console.log(p,m,JSON.stringify(x.paths[p][m].parameters||[]),JSON.stringify(x.paths[p][m].requestBody||{}));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let d=JSON.parse(s).definitions; for(const k of [\"CreateLabelOption\",\"IssueLabelsOption\",\"CreateIssueCommentOption\",\"EditIssueOption\"]) console.log(k,JSON.stringify(d[k]));})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "set -e\napi=\"$FORGEJO_URL/api/v1/repos/$REPO\"\nfor spec in 'bug|#d73a4a|Defect or incorrect behavior' 'implement|#0e8a16|Approved for implementation'; do\n  IFS='|' read -r name color description <<EOF\n$spec\nEOF\n  curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \\\n    -d \"$(node -e 'console.log(JSON.stringify({name:process.argv[1],color:process.argv[2],description:process.argv[3]}))' \"$name\" \"$color\" \"$description\")\" \\\n    \"$api/labels\" >/dev/null\ndone\ncurl -fsS -X PATCH -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \\\n  -d '{\"title\":\"Reject negative order quantities\"}' \"$api/issues/1\" >/dev/null\ncurl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \\\n  -d '{\"labels\":[\"bug\",\"implement\"]}' \"$api/issues/1/labels\" >/dev/null\ncurl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' \\\n  -d '{\"body\":\"Triage: this is an actionable input-validation bug. Negative quantities must be rejected before preview/total calculation. Marked for implementation.\"}' \"$api/issues/1/comments\" >/dev/null\n",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{let i=JSON.parse(s);console.log(JSON.stringify({number:i.number,title:i.title,state:i.state,labels:i.labels,comments:i.comments},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{for(const c of JSON.parse(s)) console.log(c.body)})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short --branch",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

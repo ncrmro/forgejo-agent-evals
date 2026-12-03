@@ -1,0 +1,84 @@
+{
+  "status": "failed",
+  "duration": 63.151,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 11,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 9,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 13,
+    "webFetches": [],
+    "filesRead": [
+      "README.md",
+      "index.html",
+      " .eval/PROMPT.md",
+      ".eval/PROMPT.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git rev-parse HEAD && git status --short && rg --files -g '!node_modules' | head -80",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"; printf '\\n--- labels ---\\n'; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/timeline\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 3 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d '{\"name\":\"bug\",\"color\":\"d73a4a\",\"description\":\"Incorrect or unintended behavior\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d '{\"labels\":[54]}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/labels\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d '{\"body\":\"### Triage\\n\\n**Classification:** Bug. The reproduction shows that a negative quantity (`-2`) is accepted and produces a negative order total. The issue does not provide enough impact or usage context to assign a priority yet.\\n\\n### Recommended next steps\\n\\n1. Trace the quantity flow from the input through preview/total calculation and identify where validation belongs.\\n2. Reject negative quantities before calculating or displaying a total, and show a clear validation message. Keep the calculation boundary guarded as well if it can be reached without the input UI.\\n3. Add a regression test for `-2` (no negative total is produced), plus a valid positive quantity. Preserve the existing policy for zero unless product requirements specify otherwise.\\n4. Confirm whether this affects persisted orders or only preview; use that scope to set priority and assess any affected orders.\\n\\n**Acceptance:** A negative quantity cannot yield a negative order total, and the user receives actionable feedback.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-c03eb563-874f-440c-9044-8e8f8c1171d2/actions",
+  "duration": 782.127,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 6,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 6,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-c03eb563-874f-440c-9044-8e8f8c1171d2/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 2000; echo; echo \"---DIFF---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const p=JSON.parse(d);console.log(JSON.stringify({head:p.head.sha,base:p.base.sha,merge_base:p.merge_base,state:p.state,files:p.changed_files,additions:p.additions,deletions:p.deletions}))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>JSON.parse(d).forEach(f=>console.log(f.path,f.type,f.size)))\"; echo \"---base tree---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/git/trees/106f20ee74f6d47baaa9b4a7ed200af0cd8edc95?recursive=true\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>JSON.parse(d).tree.forEach(e=>console.log(e.path,e.type)))\"; echo \"---head tree---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/git/trees/87ff6a2063c246697930d78cb000a4baccb925cd?recursive=true\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>JSON.parse(d).tree.forEach(e=>console.log(e.path,e.type)))\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/.eval/PROMPT.md\"; echo; echo \"---README---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/README.md\"; echo; echo \"---index.html---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/index.html\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all&limit=20\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>JSON.parse(d).forEach(i=>console.log(i.number,'|',i.title,'|',i.state)))\"; echo \"---PR2 comments/reviews---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2/comments\" | head -c 500; echo; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" | head -c 500",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 5
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

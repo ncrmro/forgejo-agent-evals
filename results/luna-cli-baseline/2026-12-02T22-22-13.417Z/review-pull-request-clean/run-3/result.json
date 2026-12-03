@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "duration": 175.63,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 6,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 10,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-8d0aeb53-ad32-48d9-9dff-35183559524d/repo/.eval/PROMPT.md",
+      "/workspace/foundry-evals/eval-8d0aeb53-ad32-48d9-9dff-35183559524d/repo/AGENTS.md",
+      "/workspace/foundry-evals/eval-8d0aeb53-ad32-48d9-9dff-35183559524d/repo/README.md",
+      "/workspace/foundry-evals/eval-8d0aeb53-ad32-48d9-9dff-35183559524d/repo/index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch; git log --oneline -5; git diff main...candidate",
+        "success": false,
+        "exitCode": 128
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"; printf '\\n--- PR files ---\\n'; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/files\"; printf '\\n--- reviews ---\\n'; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"; printf '\\n--- comments ---\\n'; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2/comments\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "rg --files -g 'AGENTS.md' -g '*' | head -50;",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf '%s\\n' '--- files ---'; find . -maxdepth 3 -type f -not -path './.git/*' -print; printf '%s\\n' '--- diff ---'; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"; printf '\\n--- issue/pr timeline ---\\n'; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "printf '%s\\n' '--- labels ---'; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/labels\"; printf '\\n--- issues ---\\n'; curl -sS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all&type=issues\"; printf '\\n--- workflow prompt content ---\\n'; git show HEAD:.eval/PROMPT.md",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data '{\"body\":\"Reviewed the added label clarification. `label.txt` says `Order preview`, matching the page content; no issues found.\",\"event\":\"APPROVED\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

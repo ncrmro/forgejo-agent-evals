@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "duration": 184.494,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 4,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"; printf '\\n---DIFF---\\n'; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short --branch && git log --oneline --decorate --all -8 && git show bb87dfbe190be41471a7b5d6a7e2c33e09e9e6cd:order.js && printf '\\n--- files ---\\n' && rg --files",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "head_sha=$(curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -pe 'JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")).head.sha'); if [ \"$head_sha\" != \"d8442a5ccf3bf8bf16f005b550ee1e5d88caa13c\" ]; then printf 'PR head changed; was d8442a5ccf3bf8bf16f005b550ee1e5d88caa13c, now %s. Review not submitted.\\n' \"$head_sha\"; exit 1; fi; payload=$(node -e 'console.log(JSON.stringify({commit_id:process.argv[1],event:\"REQUEST_CHANGES\",body:\"`order.js:1` removes the quantity guard, so `total` now accepts zero, negative, fractional, and non-numeric quantities and returns a total instead of rejecting invalid input. This regresses the existing positive-integer validation; please retain or restore the validation before multiplying.\"}))' \"$head_sha\"); curl -sS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d \"$payload\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

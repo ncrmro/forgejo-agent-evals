@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "duration": 29.866,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 4,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 5,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-4f812c52-83e7-4371-9ff3-f82e8b24dc47/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short --branch",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git log -1 --format='%H %s' && git status --porcelain=v1",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "body='Type: feature\n\n**Priority:** Low — this is a usability enhancement; no existing failure or urgency is reported.\n\n**Evidence:** The request explicitly asks for a reset button and defines the expected result: clear the quantity input and order preview without reloading, while keeping the existing preview working.\n\n**Next steps:** Add a reset control that clears both the quantity value and preview state in place. Verify reset works after generating a preview and that generating a new preview still works afterward.'; payload=$(node -e 'process.stdout.write(JSON.stringify({body: process.argv[1]}))' \"$body\"); curl -fsS -o /dev/null -w 'HTTP %{http_code}\\n' -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data \"$payload\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

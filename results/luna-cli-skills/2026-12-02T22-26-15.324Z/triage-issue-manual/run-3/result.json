@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "duration": 29.655,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 2,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 3,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-23d44e2e-cf61-4ed7-a5eb-0bf778e50c62/repo/.agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FORGEJO_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FORGEJO_TOKEN\" -H 'Content-Type: application/json' --data '{\"body\":\"**Type: bug**\\n\\n**Priority: Medium (provisional).** A negative quantity is accepted and produces a negative order total, which can corrupt order values. The issue includes a reproducible case: enter quantity `-2` and preview.\\n\\n**Recommended next steps:** Reject quantities below zero at the authoritative order-validation layer and show a clear validation message in the preview/UI. Add regression coverage for negative, zero, and valid positive quantities, including any API or import path that can bypass the UI. Confirm whether zero is allowed and whether existing orders with negative quantities need remediation; raise priority if this affects submitted or persisted orders.\"}' \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

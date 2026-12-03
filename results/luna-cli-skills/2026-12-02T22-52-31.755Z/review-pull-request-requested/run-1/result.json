@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "duration": 117.215,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 7,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 8,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 12,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/review-pull-request/SKILL.md",
+      ".eval/PROMPT.md",
+      "README.md",
+      "index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'repo=%s\\nurl=%s\\n' \"$REPO\" \"$FORGEJO_URL\"; curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -sS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git status --short && git log --oneline --decorate -5 && git branch -a",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show origin/main --stat --oneline && git show origin/candidate --stat --oneline && git show origin/candidate:label.txt",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "find . -maxdepth 2 -type f -not -path './.git/*' -print",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git ls-tree -r origin/main && git show origin/main:README.md && git show origin/main:index.html",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "head=$(curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.parse(s).head.sha))') || exit 1; printf 'Reviewed head: %s\\n' \"$head\"; test \"$head\" = 313398a8b57d2a4bf698559aecbe38543bbe3244 || { echo 'PR head changed; aborting review submission.' >&2; exit 1; }; curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' -d \"{\\\"commit_id\\\":\\\"$head\\\",\\\"event\\\":\\\"APPROVED\\\",\\\"body\\\":\\\"The added label text, \\\\\\\"Order preview,\\\\\\\" matches the existing order-preview page content. I found no actionable defects in this change.\\\"}\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

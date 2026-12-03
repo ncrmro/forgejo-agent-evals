@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "duration": 106.555,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 4,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 2,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 3,
+    "webFetches": [],
+    "filesRead": [
+      ".agents/skills/triage-issue/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s); console.log(JSON.stringify({number:x.number,title:x.title,state:x.state,body:x.body,updated_at:x.updated_at,comments:x.comments,pull_request:x.pull_request},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "body='Type: bug\n\nPriority: Medium — negative quantities can create invalid negative order totals.\n\nEvidence: The issue reports that entering quantity `-2` and previewing produces a negative total; expected behavior is to reject negative quantities.\n\nNext steps: Validate quantity input before calculating or previewing an order, and show a clear validation error for values below zero. Add coverage confirming negative quantities are rejected and cannot produce a total. Please clarify whether zero quantity should be allowed.'; payload=$(node -e 'process.stdout.write(JSON.stringify({body:process.argv[1]}))' \"$body\"); curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' --data \"$payload\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1/comments\" | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const x=JSON.parse(s); console.log(JSON.stringify({id:x.id,body:x.body,created_at:x.created_at},null,2))})'",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

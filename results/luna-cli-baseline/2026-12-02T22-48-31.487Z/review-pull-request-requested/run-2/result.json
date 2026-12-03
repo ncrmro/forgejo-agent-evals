@@ -1,0 +1,104 @@
+{
+  "status": "passed",
+  "duration": 224.136,
+  "model": "gpt-6-luna",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 10,
+    "toolCalls": {
+      "file_read": 4,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 13,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 17,
+    "webFetches": [],
+    "filesRead": [
+      "AGENTS.md",
+      ".eval/PROMPT.md",
+      "README.md",
+      "index.html"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "printf 'FORGEJO_URL=%s\\nREPO=%s\\n' \"$FORGEJO_URL\" \"$REPO\"; git status --short; git log --oneline --decorate -5",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git fetch origin main candidate >/dev/null 2>&1; git diff 23cf581188b997543feeae26e0926a2fc98ca565...origin/candidate; git show origin/candidate:label.txt; printf '\\n--- tracked files ---\\n'; git ls-tree -r --name-only origin/main",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2\"; printf '\\n--- PR comments ---\\n'; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/2/comments\"; printf '\\n--- reviews ---\\n'; curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues/1\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "git show --stat --oneline origin/candidate; git log --oneline --decorate origin/candidate -5; git diff --check origin/main...origin/candidate",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\" -d '{\"commit_id\":\"80b603343f0539d5726023e3c8d59dcc9096bd72\",\"event\":\"APPROVE\",\"body\":\"Approved: the clarified label, \\\"Order preview,\\\" matches the existing page text.\"}'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS \"$FORGEJO_URL/swagger.v1.json\" | jq '.paths | to_entries[] | select(.key|test(\"pulls.*reviews\")) | {path:.key, operations:(.value|with_entries(.value |= {summary, description, parameters, requestBody, responses}))}'",
+        "success": false,
+        "exitCode": 127
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>{for(const [p,v] of Object.entries(s.paths||{})) if(/pulls.*reviews/.test(p)) console.log(p,JSON.stringify(v,null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "node -e 'fetch(process.env.FORGEJO_URL+\"/swagger.v1.json\").then(r=>r.json()).then(s=>{for(const n of [\"CreatePullReviewOptions\",\"SubmitPullReviewOptions\"]) console.log(n,JSON.stringify(s.definitions[n],null,2))})'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -X POST -H \"Authorization: token $FOUNDRY_TOKEN\" -H 'Content-Type: application/json' \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews/159\" -d '{\"event\":\"APPROVED\",\"body\":\"Approved: the clarified label, \\\"Order preview,\\\" matches the existing page text.\"}'",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -fsS -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2/reviews\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 0
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}

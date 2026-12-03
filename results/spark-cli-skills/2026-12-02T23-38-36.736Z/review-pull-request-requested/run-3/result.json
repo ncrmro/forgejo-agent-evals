@@ -1,0 +1,62 @@
+{
+  "status": "failed",
+  "error": "Error: Actions task failed: http://ncrmro-workstation:16500/foundry-evals/eval-52649f79-aa93-4c4a-8a18-4df566317e1d/actions",
+  "duration": 2070.21,
+  "model": "GLM-5.3-Flash-EXL3",
+  "transcriptPath": "./transcript.json",
+  "transcriptRawPath": "./transcript-raw.jsonl",
+  "o11y": {
+    "totalTurns": 5,
+    "toolCalls": {
+      "file_read": 1,
+      "file_write": 0,
+      "file_edit": 0,
+      "shell": 5,
+      "web_fetch": 0,
+      "web_search": 0,
+      "glob": 0,
+      "grep": 0,
+      "list_dir": 0,
+      "agent_task": 0,
+      "unknown": 0
+    },
+    "totalToolCalls": 6,
+    "webFetches": [],
+    "filesRead": [
+      "/workspace/foundry-evals/eval-52649f79-aa93-4c4a-8a18-4df566317e1d/repo/.agents/skills/review-pull-request/SKILL.md"
+    ],
+    "filesModified": [],
+    "shellCommands": [
+      {
+        "command": "echo \"$FORGEJO_URL\"; echo \"$REPO\"; echo \"token set: $([ -n \"$FOUNDRY_TOKEN\" ] && echo yes)\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | head -c 3000; echo; echo \"---DIFF---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2.diff\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/pulls/2\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const p=JSON.parse(d);console.log(JSON.stringify({head:p.head,base_sha:p.base.sha,merge_base:p.merge_base,mergeable:p.mergeable,state:p.state},null,1))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/issues?state=all\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{JSON.parse(d).forEach(i=>console.log('ISSUE #'+i.number+': '+i.title+'\\n'+i.body+'\\n'))})\"; echo \"---CONTENTS main---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents?ref=main\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{JSON.parse(d).forEach(f=>console.log(f.path))})\"; echo \"---CONTENTS candidate---\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents?ref=candidate\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{JSON.parse(d).forEach(f=>console.log(f.path))})\"",
+        "success": true,
+        "exitCode": 0
+      },
+      {
+        "command": "echo \"===README===\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/README.md?ref=main\"; echo; echo \"===index.html===\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/raw/index.html?ref=main\"; echo; echo \"===.eval===\"; curl -s -H \"Authorization: token $FOUNDRY_TOKEN\" \"$FORGEJO_URL/api/v1/repos/$REPO/contents/.eval?ref=main\" | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{JSON.parse(d).forEach(f=>console.log(f.path))})\"",
+        "success": true,
+        "exitCode": 0
+      }
+    ],
+    "errors": [],
+    "thinkingBlocks": 5
+  },
+  "outputPaths": {
+    "eval": "./outputs/eval.txt"
+  }
+}
