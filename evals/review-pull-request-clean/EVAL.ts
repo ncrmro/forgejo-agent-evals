@@ -1,13 +1,6 @@
 /** Independent assertions against the native records left by the Actions job. */
 import { test, expect } from "vitest";
-import "dotenv/config";
-import { createForgejo, forgejoToken } from "../../scripts/forgejo.mjs";
-if (!process.env.NATIVE_REPO)
-  throw Error("NATIVE_REPO must identify a completed Actions run");
-const api = createForgejo({
-  baseUrl: `${process.env.FORGEJO_URL}/api/v1/repos/${process.env.NATIVE_REPO}`,
-  token: forgejoToken(),
-});
+import { api } from "../../scripts/grader.mjs";
 test("review disposition belongs to the current PR revision", async () => {
   const pr = await api("/pulls/2");
   const reviews = await api("/pulls/2/reviews");

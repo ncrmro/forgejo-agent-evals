@@ -134,8 +134,14 @@ if (
   });
   if (!r.ok) throw Error("Organization initialization failed");
 }
-if (!(await saved("runner.yaml"))) {
-  const secret = randomBytes(20).toString("hex");
+// Keep the registration, but refresh image/network settings on every startup.
+const previousRunner = await saved("runner.yaml");
+let uuid = previousRunner?.match(/^      uuid: (.+)$/m)?.[1];
+let secret = previousRunner?.match(/^      token: (.+)$/m)?.[1];
+if (previousRunner && (!uuid || !secret))
+  throw Error("Persisted runner configuration is missing its registration");
+if (!previousRunner) {
+  secret = randomBytes(20).toString("hex");
   const out = await cli([
     "forgejo-cli",
     "actions",
@@ -147,14 +153,14 @@ if (!(await saved("runner.yaml"))) {
     "--secret",
     secret,
   ]);
-  const uuid = out.match(/[0-9a-f]{8}-[0-9a-f-]{27,}/)?.[0];
+  uuid = out.match(/[0-9a-f]{8}-[0-9a-f-]{27,}/)?.[0];
   if (!uuid) throw Error("Runner registration returned no UUID");
-  await writeFile(
-    dir + "/runner.yaml",
-    `log:\n  level: info\nrunner:\n  capacity: 2\n  timeout: 10m\n  labels:\n    - 'foundry:docker://${e.FOUNDRY_IMAGE || "foundry-template:local"}'\ncontainer:\n  network: ${e.COMPOSE_PROJECT_NAME}_default\n  docker_host: unix:///var/run/docker.sock\nserver:\n  connections:\n    forgejo:\n      url: ${base}\n      uuid: ${uuid}\n      token: ${secret}\n`,
-    { mode: 0o600 },
-  );
 }
+await writeFile(
+  dir + "/runner.yaml",
+  `log:\n  level: info\nrunner:\n  capacity: 2\n  timeout: 10m\n  labels:\n    - 'foundry:docker://${e.FOUNDRY_IMAGE || "foundry-template:local"}'\ncontainer:\n  network: ${e.COMPOSE_PROJECT_NAME}_default\n  docker_host: unix:///var/run/docker.sock\nserver:\n  connections:\n    forgejo:\n      url: ${base}\n      uuid: ${uuid}\n      token: ${secret}\n`,
+  { mode: 0o600 },
+);
 console.log("Forgejo account, organization and runner initialized.");
 const child = spawn(
   "pnpm",

@@ -51,6 +51,8 @@ docker compose exec eval pnpm eval run spark-cli-baseline --force --ack-failures
 docker compose exec eval pnpm eval run spark-cli-skills --force --ack-failures
 ```
 
+The four `*-cli-*` definitions are the baseline/skills comparison; older SDK snapshots remain available under `results/`.
+
 Each model uses seven scenarios and three repetitions per treatment (84 attempts total). Pi thinking is set to off; Spark server defaults may still generate reasoning. Only skill installation differs. `PROMPT.md` contains captured event JSON; replay passes the same bytes in both treatments. Each attempt gets an isolated repository. Graders inspect native records independently of skill-read telemetry.
 
 Live experiments use their actual event files. Replay experiments use the frozen input and limit jobs to its trigger type. Prompts, scripts, skills and graders are mounted for iteration; rebuild after changing the agent code executed by Actions or its dependencies. Use `--force` after changing shared code or skills.
