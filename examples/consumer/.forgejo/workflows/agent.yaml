@@ -38,7 +38,8 @@ jobs:
       - name: Configure authenticated repository access
         working-directory: .
         # Cross-repository credentials and permissions are outside this example's scope.
-        run: git config --global http.extraHeader "Authorization: token $CHECKOUT_TOKEN"
+        run: |
+          git config --global http.extraHeader "Authorization: token $CHECKOUT_TOKEN"
       - name: Check out the consumer repository
         working-directory: .
         run: git clone --branch main "$FORGEJO_URL/$REPO.git" repo
