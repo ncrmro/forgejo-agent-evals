@@ -13,7 +13,10 @@ import {
   type Agent,
   type ExperimentConfig,
 } from "@vercel/agent-eval";
-import { transcriptFromLogs } from "./transcripts.mjs";
+import { transcriptFromSession } from "./transcripts.mjs";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 const skills = {
   triage: "triage-issue",
   implement: "implement-pull-request",
@@ -55,7 +58,6 @@ export function experiment(
       let record = "";
       let telemetry: any = null;
       let transcript: string | undefined;
-      let cliResult: RegExpMatchArray | null = null;
       try {
         const env = process.env,
           token = forgejoToken(env),
@@ -106,6 +108,24 @@ export function experiment(
             content: Buffer.from(text).toString("base64"),
             message: "Seed " + path,
           });
+        const agentLibrary = `agents-${randomUUID()}`;
+        await api("/orgs/" + env.FORGEJO_ORG + "/repos", {
+          name: agentLibrary,
+          private: true,
+          auto_init: true,
+          default_branch: "main",
+        });
+        const agentRp = "/repos/" + env.FORGEJO_ORG + "/" + agentLibrary;
+        const putAgentFile = async (path: string) =>
+          api(agentRp + "/contents/" + path, {
+            content: Buffer.from(
+              readFileSync(new URL(path, root), "utf8"),
+            ).toString("base64"),
+            message: "Seed shared agent file " + path,
+          });
+        await putAgentFile(".forgejo/actions/pi-agent/action.yaml");
+        for (const name of Object.values(skills))
+          await putAgentFile(`.agents/skills/${name}/SKILL.md`);
         await put("index.html", d.source);
         await put(
           "AGENTS.md",
@@ -197,6 +217,8 @@ export function experiment(
         // Ordinary settings are variables so Actions does not mask words like "off" and "true".
         for (const [name, value] of Object.entries({
           MODEL: model,
+          AGENT_REPO: `${env.FORGEJO_ORG}/${agentLibrary}`,
+          AGENT_REF: "main",
           MODEL_API:
             env[prefix + "_API"] ||
             (prefix.startsWith("OPENAI")
@@ -213,15 +235,6 @@ export function experiment(
           FOUNDRY_REVIEW_TOKEN: reviewToken,
         }))
           await api(rp + "/actions/secrets/" + name, { data: value }, "PUT");
-        if (treatment.skills !== false)
-          for (const name of Object.values(skills))
-            await put(
-              `.agents/skills/${name}/SKILL.md`,
-              readFileSync(
-                new URL(`.agents/skills/${name}/SKILL.md`, root),
-                "utf8",
-              ),
-            );
         if (treatment.replay) await put(".eval/PROMPT.md", prompt);
         const workflow = readFileSync(
           new URL("workflows/agent.yaml", root),
@@ -240,6 +253,14 @@ export function experiment(
               : "true",
           )
           .replaceAll("__EVAL_REPLAY__", treatment.replay ? "true" : "false")
+          .replaceAll(
+            "__EVENT_FILE__",
+            treatment.replay ? ".eval/PROMPT.md" : "",
+          )
+          .replaceAll(
+            "__SKILLS_ENABLED__",
+            treatment.skills === false ? "false" : "true",
+          )
           .replaceAll("__RUNNER_LABEL__", env.FORGEJO_RUNNER_LABEL || "foundry")
           .replaceAll(
             "__IMAGE__",
@@ -296,22 +317,27 @@ export function experiment(
             break;
           await sleep(1500, undefined, { signal });
         }
-        const jobs = await api(rp + `/actions/runs/${run.id}/jobs`);
-        for (const job of jobs) {
+        const artifacts = await api(rp + `/actions/runs/${run.id}/artifacts?name=agent-session`);
+        const artifact = artifacts.find((a: any) => a.name === "agent-session" && !a.expired);
+        if (!artifact) throw Error("agent-session artifact unavailable: " + record + "/actions");
+        const sessionDir = await mkdtemp(join(tmpdir(), "agent-session-"));
+        try {
           const response = await fetch(
-            env.FORGEJO_URL + "/api/v1" + rp + `/actions/jobs/${job.id}/logs`,
+            env.FORGEJO_URL + "/api/v1" + rp + `/actions/artifacts/${artifact.id}/zip`,
             {
               signal,
               headers: { Authorization: `token ${token}` },
             },
           );
-          if (!response.ok) throw Error("Actions log fetch failed");
-          const log = await response.text();
-          cliResult = log.match(/PI_CLI_RESULT (\d+) (\d+)/);
-          const jobTranscript = transcriptFromLogs(log, record + "/actions");
-          transcript = transcript
-            ? transcript + "\n" + jobTranscript
-            : jobTranscript;
+          if (!response.ok) throw Error("Agent session download failed: " + response.status);
+          const archive = join(sessionDir, "session.zip");
+          await writeFile(archive, Buffer.from(await response.arrayBuffer()));
+          const { stdout } = await promisify(execFile)("unzip", ["-p", archive, "agent-session.jsonl"], {
+            signal, maxBuffer: 64 * 1024 * 1024,
+          });
+          transcript = transcriptFromSession(stdout);
+        } finally {
+          await rm(sessionDir, { recursive: true, force: true });
         }
         const messages = (transcript || "")
           .split("\n")
@@ -334,8 +360,8 @@ export function experiment(
           kind: "pi-cli",
           model,
           thinking,
-          exitCode: cliResult ? Number(cliResult[1]) : null,
-          elapsed_ms: cliResult ? Number(cliResult[2]) : null,
+          workflowStatus: run.status,
+          artifactId: artifact.id,
           promptSha256:
             input === undefined
               ? null
@@ -404,12 +430,7 @@ export function experiment(
         console.error("Scenario failed:", String(e));
         return {
           success: false,
-          transcript:
-            transcript ||
-            transcriptFromLogs(
-              `Adapter failed before a Pi transcript was available: ${String(e)}`,
-              record || "evaluation setup",
-            ),
+          transcript,
           error: String(e),
           output: JSON.stringify({ record, telemetry }),
           duration: Date.now() - started,

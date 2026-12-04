@@ -1,5 +1,5 @@
 /** Local eval: preserve transcript text as-is. Revisit credential handling before deployment.
- * Chunking keeps native Pi events intact in Actions logs.
+ * Log chunking/recovery supports historical runs; new runs use native session artifacts.
  */
 export function encodeTranscriptEvent(event, sequence) {
   const encoded = Buffer.from(JSON.stringify(event)).toString("base64");
@@ -64,47 +64,12 @@ export function transcriptFromLogs(log, source = "Forgejo Actions") {
   ].join("\n");
 }
 
-/** Transport Pi CLI stdout into Actions logs; never starts or controls the agent.
- * JSONL is split only on LF so Unicode separators in message text survive.
- */
-if (
-  process.argv[1] &&
-  import.meta.url ===
-    (await import("node:url")).pathToFileURL(process.argv[1]).href
-) {
-  let pending = "",
-    sequence = 0;
-  process.stdin.setEncoding("utf8");
-  const emit = (line) => {
-    if (!line.trim()) return;
-    const event = JSON.parse(line);
-    if (event.type !== "message_end") return;
-    for (const chunk of encodeTranscriptEvent(event, sequence++))
-      console.log(chunk);
-    const message = event.message;
-    const content =
-      typeof message.content === "string"
-        ? message.content
-        : JSON.stringify(message.content);
-    console.log(`[Pi ${message.role}] ${content}`);
-    if (message.role === "assistant") {
-      process.exitCode = ["error", "aborted", "length"].includes(
-        message.stopReason,
-      )
-        ? 1
-        : 0;
-      if (process.exitCode)
-        console.error(message.errorMessage || message.stopReason);
-    }
-  };
-  for await (const chunk of process.stdin) {
-    pending += chunk;
-    let newline;
-    while ((newline = pending.indexOf("\n")) !== -1) {
-      emit(pending.slice(0, newline));
-      pending = pending.slice(newline + 1);
-    }
-  }
-  if (pending) emit(pending);
-  if (!sequence) process.exitCode = 1;
+/** Adapt messages from a fresh native Pi session for the unmodified Vercel parser. */
+export function transcriptFromSession(session) {
+  const messages = session.split("\n").filter((line) => line.trim())
+    .map((line) => JSON.parse(line))
+    .filter((entry) => entry.type === "message" && entry.message)
+    .map((entry) => JSON.stringify({ type: "message_end", message: entry.message }));
+  if (!messages.length) throw Error("Agent session contains no messages");
+  return messages.join("\n");
 }

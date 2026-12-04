@@ -1,4 +1,19 @@
-# Transcript integration verification — 2026-12-02
+# Transcript integration verification
+
+## Native session artifacts — 2026-12-04
+
+The shared action now uses `jq` for readable Actions logs and uploads `agent-session.jsonl` plus Pi's exported `agent-session.html` as the `agent-session` artifact. The adapter downloads the artifact from the exact workflow run and converts native session messages for the unchanged Vercel viewer. Historical log recovery remains separate.
+
+Fresh Luna triage passed 1/1 in 25.9 seconds. Forgejo 17.0.2 workflow ID 461 uploaded artifact ID 1 with both files; its creation time was `2026-12-04T22:09:58Z` and expiry `2027-12-04T22:09:58Z` (365 days). Downloaded files were 36,299 bytes JSONL and 333,368 bytes HTML. Actions logs contained readable assistant/tool output and no `PI_TRANSCRIPT` records.
+
+A Chromium check navigated from the experiment's run card to the transcript, expanded a tool call, and rendered the downloaded HTML report. Both displayed the actual session, with no client-side errors. The transcript contained 13 events and four tool calls. Five parser/recovery tests, TypeScript checking, and YAML/shell validation passed. No viewer code or browser dependencies were added.
+
+Consumers now follow `main` by default. Eight existing shared-action consumers were updated and their seeded libraries refreshed. A subsequent Luna triage run passed 1/1 in 23.0 seconds using `main`; agent-eval housekeeping replaced the earlier duplicate UI result. Its native Forgejo workflow and artifact remain available below.
+
+- [Latest Luna transcript](http://ncrmro-workstation:16501/transcript/triage-luna/2026-12-04T22-27-17.505Z/triage-issue-bug/run-1)
+- [Forgejo workflow and artifact](http://ncrmro-workstation:16500/foundry-evals/eval-b0ab08ef-6fd8-473e-ad1d-b81c7f540610/actions)
+
+## Historical log recovery — 2026-12-02
 
 The reported run returned HTTP 404 because the adapter saved grader output without a transcript. Run cards always link to a transcript route, and the upstream viewer calls notFound when transcript.json is absent. The adapter also needed a pi-coding-agent agent identifier: agent-eval 3.0.0 chooses the saved-transcript parser from the registered agent name, not just o11yAgentName.
 
