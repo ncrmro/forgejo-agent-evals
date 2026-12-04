@@ -1,5 +1,5 @@
-# Installed unchanged except for runner/image/URL settings by the eval adapter.
-# Skills come from the trusted default-branch revision, never a candidate PR.
+# The consumer decides which raw Forgejo events start an agent run. Pi receives
+# the selected event JSON and implicitly discovers the checked out skill files.
 name: Agent
 on:
   issues:
@@ -29,43 +29,36 @@ jobs:
     env:
       FORGEJO_URL: __FORGEJO_URL__
       REPO: ${{ github.repository }}
+      AGENT_REPO: ${{ vars.AGENT_REPO }}
+      AGENT_REF: ${{ vars.AGENT_REF }}
+      CHECKOUT_TOKEN: ${{ secrets.FOUNDRY_TOKEN }}
       FOUNDRY_TOKEN: ${{ (github.event_name == 'pull_request_target' || github.event.inputs.operation == 'review') && secrets.FOUNDRY_REVIEW_TOKEN || secrets.FOUNDRY_TOKEN }}
-      MODEL: ${{ vars.MODEL }}
-      MODEL_API: ${{ vars.MODEL_API }}
-      MODEL_BASE_URL: ${{ vars.MODEL_BASE_URL }}
-      MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
-      THINKING: ${{ vars.THINKING }}
-      REASONING_SUPPORTED: ${{ vars.REASONING_SUPPORTED }}
-      PI_CODING_AGENT_DIR: /tmp/pi
+    defaults:
+      run:
+        working-directory: repo
     steps:
-      - name: Checkout and configure Pi
+      - name: Configure authenticated repository access
+        working-directory: .
+        run: git config --global http.extraHeader "Authorization: token $CHECKOUT_TOKEN"
+      - name: Check out the consumer repository
+        working-directory: .
+        run: git clone --branch main "$FORGEJO_URL/$REPO.git" repo
+      - name: Check out the personal agent repository
+        working-directory: .
+        # Cross-repository credentials and permissions are outside this example's scope.
         run: |
-          git config --global http.extraHeader "Authorization: token $FOUNDRY_TOKEN"
-          git config --global user.name 'Foundry'
-          git config --global user.email 'foundry@example.test'
-          git clone --branch main "$FORGEJO_URL/$REPO.git" repo
-          mkdir -p "$PI_CODING_AGENT_DIR"
-          node --input-type=module <<'JS'
-          import { writeFileSync } from 'node:fs';
-          const e = process.env;
-          writeFileSync(e.PI_CODING_AGENT_DIR + '/models.json', JSON.stringify({providers: {
-            foundry: {baseUrl: e.MODEL_BASE_URL, api: e.MODEL_API, apiKey: '$MODEL_API_KEY', authHeader: true,
-              models: [{id: e.MODEL, reasoning: e.REASONING_SUPPORTED === 'true', contextWindow: 128000, maxTokens: 16384,
-                compat: {supportsStore: false, supportsDeveloperRole: false, supportsReasoningEffort: e.REASONING_SUPPORTED === 'true'}}]}
-          }}));
-          JS
-      - name: Run Pi on the raw event
-        run: |
-          cd repo
-          # Override the runner-injected aliases before starting the normal CLI.
-          export FORGEJO_TOKEN="$FOUNDRY_TOKEN" GITHUB_TOKEN="$FOUNDRY_TOKEN"
-          event="$GITHUB_EVENT_PATH"
-          if [ "__EVAL_REPLAY__" = true ]; then event=.eval/PROMPT.md; fi
-          set -o pipefail
-          started=$(date +%s%3N)
-          pi_exit=0
-          timeout --signal=TERM --kill-after=10s 240s /app/node_modules/.bin/pi \
-            --offline --approve --mode json --provider foundry --model "$MODEL" \
-            --thinking "$THINKING" < "$event" | node /app/scripts/transcripts.mjs || pi_exit=$?
-          echo "PI_CLI_RESULT $pi_exit $(( $(date +%s%3N) - started ))"
-          exit "$pi_exit"
+          git clone "$FORGEJO_URL/$AGENT_REPO.git" .agent-library
+          git -C .agent-library checkout --detach "$AGENT_REF"
+      - name: Run the shared Pi agent action
+        uses: ./.agent-library/.forgejo/actions/pi-agent
+        with:
+          model: ${{ vars.MODEL }}
+          model-api: ${{ vars.MODEL_API }}
+          model-base-url: ${{ vars.MODEL_BASE_URL }}
+          model-api-key: ${{ secrets.MODEL_API_KEY }}
+          thinking: ${{ vars.THINKING }}
+          reasoning-supported: ${{ vars.REASONING_SUPPORTED }}
+          forgejo-url: __FORGEJO_URL__
+          forgejo-token: ${{ env.FOUNDRY_TOKEN }}
+          skills-enabled: __SKILLS_ENABLED__
+          event-file: __EVENT_FILE__

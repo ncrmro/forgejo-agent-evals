@@ -58,6 +58,7 @@ services:
       - ./experiments:/app/experiments:ro
       - ./scripts:/app/scripts:ro
       - ./workflows:/app/workflows:ro
+      - ./.forgejo:/app/.forgejo:ro
       - ./.agents/skills:/app/.agents/skills:ro
       - ${CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     healthcheck:

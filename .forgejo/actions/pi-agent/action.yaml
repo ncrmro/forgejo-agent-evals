@@ -1,0 +1,87 @@
+name: Pi agent
+description: Run the normal Pi CLI on the raw Forgejo event with repository skills
+inputs:
+  model:
+    description: Pi model id
+    required: true
+  model-api:
+    description: Pi provider API id
+    required: true
+  model-base-url:
+    description: OpenAI-compatible provider base URL
+    required: true
+  model-api-key:
+    description: Provider API key
+    required: true
+  thinking:
+    description: Pi thinking level
+    required: true
+  reasoning-supported:
+    description: Whether this provider supports Pi reasoning levels
+    required: true
+  forgejo-url:
+    description: Forgejo API and git base URL
+    required: true
+  forgejo-token:
+    description: Token with access to the consumer repository
+    required: true
+  skills-enabled:
+    description: Install repository skills for the agent
+    required: false
+    default: "true"
+  working-directory:
+    description: Consumer repository checkout path
+    required: false
+    default: repo
+  event-file:
+    description: Optional raw event fixture file used by the isolated eval adapter
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Install shared skills in the consumer checkout
+      if: ${{ inputs.skills-enabled == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        mkdir -p .agents/skills
+        cp -R "$GITHUB_ACTION_PATH/../../../.agents/skills/." .agents/skills/
+    - name: Configure Pi and run on the raw event
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        MODEL: ${{ inputs.model }}
+        MODEL_API: ${{ inputs.model-api }}
+        MODEL_BASE_URL: ${{ inputs.model-base-url }}
+        MODEL_API_KEY: ${{ inputs.model-api-key }}
+        THINKING: ${{ inputs.thinking }}
+        REASONING_SUPPORTED: ${{ inputs.reasoning-supported }}
+        FORGEJO_URL: ${{ inputs.forgejo-url }}
+        FOUNDRY_TOKEN: ${{ inputs.forgejo-token }}
+        EVENT_FILE: ${{ inputs.event-file }}
+        PI_CODING_AGENT_DIR: /tmp/pi
+      run: |
+        mkdir -p "$PI_CODING_AGENT_DIR"
+        node --input-type=module <<'JS'
+        import { writeFileSync } from 'node:fs';
+        const e = process.env;
+        writeFileSync(e.PI_CODING_AGENT_DIR + '/models.json', JSON.stringify({providers: {
+          foundry: {baseUrl: e.MODEL_BASE_URL, api: e.MODEL_API, apiKey: '$MODEL_API_KEY', authHeader: true,
+            models: [{id: e.MODEL, reasoning: e.REASONING_SUPPORTED === 'true', contextWindow: 128000, maxTokens: 16384,
+              compat: {supportsStore: false, supportsDeveloperRole: false, supportsReasoningEffort: e.REASONING_SUPPORTED === 'true'}}]}
+        }}));
+        JS
+        git config --global http.extraHeader "Authorization: token $FOUNDRY_TOKEN"
+        git config --global user.name 'Foundry'
+        git config --global user.email 'foundry@example.test'
+        export FORGEJO_TOKEN="$FOUNDRY_TOKEN" GITHUB_TOKEN="$FOUNDRY_TOKEN"
+        set -o pipefail
+        started=$(date +%s%3N)
+        pi_exit=0
+        event="$GITHUB_EVENT_PATH"
+        if [ -n "$EVENT_FILE" ]; then event="$EVENT_FILE"; fi
+        timeout --signal=TERM --kill-after=10s 240s /app/node_modules/.bin/pi \
+          --offline --approve --mode json --provider foundry --model "$MODEL" \
+          --thinking "$THINKING" < "$event" | node /app/scripts/transcripts.mjs || pi_exit=$?
+        echo "PI_CLI_RESULT $pi_exit $(( $(date +%s%3N) - started ))"
+        exit "$pi_exit"

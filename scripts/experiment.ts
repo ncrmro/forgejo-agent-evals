@@ -106,6 +106,26 @@ export function experiment(
             content: Buffer.from(text).toString("base64"),
             message: "Seed " + path,
           });
+        const agentLibrary = `agents-${randomUUID()}`;
+        await api("/orgs/" + env.FORGEJO_ORG + "/repos", {
+          name: agentLibrary,
+          private: true,
+          auto_init: true,
+          default_branch: "main",
+        });
+        const agentRp = "/repos/" + env.FORGEJO_ORG + "/" + agentLibrary;
+        const putAgentFile = async (path: string) =>
+          api(agentRp + "/contents/" + path, {
+            content: Buffer.from(
+              readFileSync(new URL(path, root), "utf8"),
+            ).toString("base64"),
+            message: "Seed shared agent file " + path,
+          });
+        await putAgentFile(".forgejo/actions/pi-agent/action.yaml");
+        for (const name of Object.values(skills))
+          await putAgentFile(`.agents/skills/${name}/SKILL.md`);
+        const agentBranch = await api(agentRp + "/branches/main");
+        const agentCommit = agentBranch.commit.id as string;
         await put("index.html", d.source);
         await put(
           "AGENTS.md",
@@ -197,6 +217,8 @@ export function experiment(
         // Ordinary settings are variables so Actions does not mask words like "off" and "true".
         for (const [name, value] of Object.entries({
           MODEL: model,
+          AGENT_REPO: `${env.FORGEJO_ORG}/${agentLibrary}`,
+          AGENT_REF: agentCommit,
           MODEL_API:
             env[prefix + "_API"] ||
             (prefix.startsWith("OPENAI")
@@ -213,15 +235,6 @@ export function experiment(
           FOUNDRY_REVIEW_TOKEN: reviewToken,
         }))
           await api(rp + "/actions/secrets/" + name, { data: value }, "PUT");
-        if (treatment.skills !== false)
-          for (const name of Object.values(skills))
-            await put(
-              `.agents/skills/${name}/SKILL.md`,
-              readFileSync(
-                new URL(`.agents/skills/${name}/SKILL.md`, root),
-                "utf8",
-              ),
-            );
         if (treatment.replay) await put(".eval/PROMPT.md", prompt);
         const workflow = readFileSync(
           new URL("workflows/agent.yaml", root),
@@ -240,6 +253,14 @@ export function experiment(
               : "true",
           )
           .replaceAll("__EVAL_REPLAY__", treatment.replay ? "true" : "false")
+          .replaceAll(
+            "__EVENT_FILE__",
+            treatment.replay ? ".eval/PROMPT.md" : "",
+          )
+          .replaceAll(
+            "__SKILLS_ENABLED__",
+            treatment.skills === false ? "false" : "true",
+          )
           .replaceAll("__RUNNER_LABEL__", env.FORGEJO_RUNNER_LABEL || "foundry")
           .replaceAll(
             "__IMAGE__",

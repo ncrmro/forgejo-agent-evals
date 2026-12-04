@@ -1,6 +1,20 @@
-# Evaluating Forgejo Actions as an Agentic Execution Layer
+# Forgejo Actions Agent Evaluations
 
-Run the normal Pi CLI inside Forgejo Actions, then evaluate the issues, pull requests and reviews it produces. Change skills, prompts, models or thinking levels and rerun the same cases with [Vercel agent-eval](https://github.com/vercel-labs/agent-eval).
+This personal agents repository owns one reusable Pi composite action, three discoverable skills and the Vercel agent-eval experiments that measure them. A consumer application repository owns its event workflow and invokes the shared action.
+
+```text
+foundry-template/                 # personal agents repository
+├── .forgejo/actions/pi-agent/    # one reusable composite action
+├── .agents/skills/               # triage, implement, review
+├── evals/                        # event fixtures and graders
+├── experiments/                  # model and skill treatments
+└── examples/consumer/            # separate application repository example
+    ├── AGENTS.md
+    ├── index.html
+    └── .forgejo/workflows/agent.yaml
+```
+
+The action installs the shared skills into the consumer checkout and runs normal Pi on the unmodified event JSON. The workflow chooses which events run; Pi implicitly discovers skills. There is no event-to-skill router or custom model harness.
 
 ## Run
 
@@ -29,7 +43,9 @@ One workflow handles these events and manual dispatch:
 
 Pi receives the raw event JSON unchanged. It sees the installed skill descriptions and chooses which files to read. The workflow gates eligible events; it does not select a skill. Pi uses its standard shell and file tools to operate on the checkout and Forgejo API. Manual dispatch takes an operation, record number and user request.
 
-Skills come from `.agents/skills/` on the default branch. Issue and PR content supplies task data. Comments and approvals do not trigger repairs. Review jobs receive a separate reviewer identity.
+The reusable action lives at `.forgejo/actions/pi-agent/action.yaml`; the consumer workflow lives at `examples/consumer/.forgejo/workflows/agent.yaml`. It clones the personal agents repository at the exact `AGENT_REF` commit, then calls the action from that checkout. The action copies `.agents/skills/` into the consumer repository before Pi starts. The consumer's own `.forgejo/workflows/agent.yaml` owns event triggers and model settings. Issue and PR content supplies task data. Comments and approvals do not trigger repairs. Review jobs receive a separate reviewer identity.
+
+The consumer example accepts `AGENT_REPO` and `AGENT_REF` repository variables. For a real cross-repository deployment, configure checkout credentials and permissions for both repositories; that setup is outside this example. The local eval adapter creates a fresh private agent-library repo per scenario, seeds the checked-in action and skills into it, and pins the consumer workflow to its commit SHA. This keeps a fresh Compose run self-contained.
 
 This is a local development eval. Transcript text is preserved as-is. Ordinary model settings use Actions variables; only credentials use secrets. Deployment hardening is outside this example.
 
@@ -62,6 +78,9 @@ Luna, Terra and Spark configurations include off/medium thinking variants. Verif
 ## Files
 
 - `workflows/agent.yaml`: Actions workflow template.
+- `.forgejo/actions/pi-agent/action.yaml`: one reusable Pi action.
+- `examples/consumer/.forgejo/workflows/agent.yaml`: separate consumer workflow.
+- `examples/consumer/`: small consumer application fixture.
 - `.agents/skills/`: task instructions.
 - `evals/`: event inputs, scenarios and graders.
 - `experiments/`: model, thinking and skill treatments.
@@ -70,10 +89,10 @@ Luna, Terra and Spark configurations include off/medium thinking variants. Verif
 - `workflows/AGENTS.md`: shared Forgejo environment context.
 - `scripts/forgejo.mjs`, `transcripts.mjs`: eval API access and CLI transcript transport.
 
-The unmodified viewer reads agent-eval's parsed Pi transcripts. To recover historical logs, run `docker compose exec eval node scripts/recover-transcripts.mjs` against the matching Forgejo instance. Recovery preserves grades and labels incomplete logs.
+The unmodified Vercel viewer reads agent-eval's parsed Pi transcripts. To recover historical logs, run `docker compose exec eval node scripts/recover-transcripts.mjs` against the matching Forgejo instance. Recovery preserves grades and labels incomplete logs. The checked-in 84-attempt historical comparison predates the two-repository layout; targeted evals exercise the current action snapshot.
 
 ## What is measured
 
-Implementation checks PR linkage, sections and file scope—not UI behavior. Review checks cover disposition, revision and one known defect. Triage currently requires a literal `Type:` field. Provider failures count in the totals. These checks do not establish general coding quality; semantic grading, functional checks and controlled retry policies are later improvements.
+Implementation graders check PR linkage, required sections and changed-file scope, not UI behavior. Review graders check disposition, revision and one known defect. Triage currently requires a literal `Type:` field. Provider failures count in totals. These native-record and structural checks do not establish functional correctness, security, or general coding quality; there is no LLM judge.
 
 [Normal Pi CLI comparison](docs/pi-cli-comparison.md) · [Previous SDK harness results](docs/luna-spark-comparison.md) · [Earlier Luna comparison](docs/discovery-comparison.md) · [Captured inputs](docs/event-inputs.md) · [Transcript verification](docs/transcript-verification.md)

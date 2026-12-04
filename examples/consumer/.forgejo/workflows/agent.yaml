@@ -1,0 +1,60 @@
+name: Agent
+on:
+  issues:
+    types: [opened, reopened, labeled]
+  pull_request_target:
+    types: [opened, reopened, synchronize, review_requested]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Repository operation
+        required: true
+        type: choice
+        options: [triage, implement, review]
+      request:
+        description: Describe what you want done
+        required: true
+        type: string
+      number:
+        description: Issue number for triage/implementation, PR number for review
+        required: true
+        type: string
+jobs:
+  task:
+    if: ${{ github.event_name != 'issues' || github.event.action == 'opened' || github.event.action == 'reopened' || github.event.label.name == 'implement' }}
+    runs-on: foundry
+    container: foundry-template:local
+    env:
+      FORGEJO_URL: ${{ vars.FORGEJO_URL }}
+      REPO: ${{ github.repository }}
+      AGENT_REPO: ${{ vars.AGENT_REPO }}
+      AGENT_REF: ${{ vars.AGENT_REF }}
+      CHECKOUT_TOKEN: ${{ secrets.FOUNDRY_TOKEN }}
+      FOUNDRY_TOKEN: ${{ (github.event_name == 'pull_request_target' || github.event.inputs.operation == 'review') && secrets.FOUNDRY_REVIEW_TOKEN || secrets.FOUNDRY_TOKEN }}
+    defaults:
+      run:
+        working-directory: repo
+    steps:
+      - name: Configure authenticated repository access
+        working-directory: .
+        # Cross-repository credentials and permissions are outside this example's scope.
+        run: git config --global http.extraHeader "Authorization: token $CHECKOUT_TOKEN"
+      - name: Check out the consumer repository
+        working-directory: .
+        run: git clone --branch main "$FORGEJO_URL/$REPO.git" repo
+      - name: Check out the personal agent repository
+        working-directory: .
+        run: |
+          git clone "$FORGEJO_URL/$AGENT_REPO.git" .agent-library
+          git -C .agent-library checkout --detach "$AGENT_REF"
+      - name: Run the shared Pi agent action
+        uses: ./.agent-library/.forgejo/actions/pi-agent
+        with:
+          model: ${{ vars.MODEL }}
+          model-api: ${{ vars.MODEL_API }}
+          model-base-url: ${{ vars.MODEL_BASE_URL }}
+          model-api-key: ${{ secrets.MODEL_API_KEY }}
+          thinking: ${{ vars.THINKING }}
+          reasoning-supported: ${{ vars.REASONING_SUPPORTED }}
+          forgejo-url: ${{ vars.FORGEJO_URL }}
+          forgejo-token: ${{ env.FOUNDRY_TOKEN }}
