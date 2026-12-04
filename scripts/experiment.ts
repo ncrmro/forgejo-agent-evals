@@ -13,7 +13,10 @@ import {
   type Agent,
   type ExperimentConfig,
 } from "@vercel/agent-eval";
-import { transcriptFromLogs } from "./transcripts.mjs";
+import { transcriptFromSession } from "./transcripts.mjs";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 const skills = {
   triage: "triage-issue",
   implement: "implement-pull-request",
@@ -55,7 +58,6 @@ export function experiment(
       let record = "";
       let telemetry: any = null;
       let transcript: string | undefined;
-      let cliResult: RegExpMatchArray | null = null;
       try {
         const env = process.env,
           token = forgejoToken(env),
@@ -317,22 +319,27 @@ export function experiment(
             break;
           await sleep(1500, undefined, { signal });
         }
-        const jobs = await api(rp + `/actions/runs/${run.id}/jobs`);
-        for (const job of jobs) {
+        const artifacts = await api(rp + `/actions/runs/${run.id}/artifacts?name=agent-session`);
+        const artifact = artifacts.find((a: any) => a.name === "agent-session" && !a.expired);
+        if (!artifact) throw Error("agent-session artifact unavailable: " + record + "/actions");
+        const sessionDir = await mkdtemp(join(tmpdir(), "agent-session-"));
+        try {
           const response = await fetch(
-            env.FORGEJO_URL + "/api/v1" + rp + `/actions/jobs/${job.id}/logs`,
+            env.FORGEJO_URL + "/api/v1" + rp + `/actions/artifacts/${artifact.id}/zip`,
             {
               signal,
               headers: { Authorization: `token ${token}` },
             },
           );
-          if (!response.ok) throw Error("Actions log fetch failed");
-          const log = await response.text();
-          cliResult = log.match(/PI_CLI_RESULT (\d+) (\d+)/);
-          const jobTranscript = transcriptFromLogs(log, record + "/actions");
-          transcript = transcript
-            ? transcript + "\n" + jobTranscript
-            : jobTranscript;
+          if (!response.ok) throw Error("Agent session download failed: " + response.status);
+          const archive = join(sessionDir, "session.zip");
+          await writeFile(archive, Buffer.from(await response.arrayBuffer()));
+          const { stdout } = await promisify(execFile)("unzip", ["-p", archive, "agent-session.jsonl"], {
+            signal, maxBuffer: 64 * 1024 * 1024,
+          });
+          transcript = transcriptFromSession(stdout);
+        } finally {
+          await rm(sessionDir, { recursive: true, force: true });
         }
         const messages = (transcript || "")
           .split("\n")
@@ -355,8 +362,8 @@ export function experiment(
           kind: "pi-cli",
           model,
           thinking,
-          exitCode: cliResult ? Number(cliResult[1]) : null,
-          elapsed_ms: cliResult ? Number(cliResult[2]) : null,
+          workflowStatus: run.status,
+          artifactId: artifact.id,
           promptSha256:
             input === undefined
               ? null
@@ -425,12 +432,7 @@ export function experiment(
         console.error("Scenario failed:", String(e));
         return {
           success: false,
-          transcript:
-            transcript ||
-            transcriptFromLogs(
-              `Adapter failed before a Pi transcript was available: ${String(e)}`,
-              record || "evaluation setup",
-            ),
+          transcript,
           error: String(e),
           output: JSON.stringify({ record, telemetry }),
           duration: Date.now() - started,

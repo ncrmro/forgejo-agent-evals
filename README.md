@@ -58,6 +58,10 @@ pi --offline --approve --mode json --provider foundry --model "$MODEL" \
 
 The workflow limits each invocation to four minutes and transports stdout into Actions logs. There is no SDK session, custom tool set, submission protocol, or publisher: Pi writes files, pushes commits, and calls Forgejo directly. Skills explain the native API operations. Baseline runs receive the same environment context without skills.
 
+Actions logs use `jq` to show messages, emitted thinking, tool calls and results. The shared action saves Pi's native session and exports an HTML report, uploading both as the `agent-session` artifact (`agent-session.jsonl` and `agent-session.html`). Export and upload also run after failures when a session exists. Its `retention-days` input defaults to `365`; consumers can override it. Compose sets Forgejo's artifact retention to the same duration. Other installations must allow the requested retention period.
+
+The eval adapter downloads `agent-session` from the exact workflow run and adapts its messages for the unmodified Vercel viewer. Missing artifacts are reported as failures. New runs do not encode or reconstruct transcripts through Actions logs; the recovery script only supports historical runs.
+
 ## Compare
 
 ```sh

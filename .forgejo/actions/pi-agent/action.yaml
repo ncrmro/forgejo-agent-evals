@@ -36,6 +36,10 @@ inputs:
   event-file:
     description: Optional raw event fixture file used by the isolated eval adapter
     required: false
+  retention-days:
+    description: Days to retain the agent-session artifact
+    required: false
+    default: "365"
 runs:
   using: composite
   steps:
@@ -47,6 +51,7 @@ runs:
         mkdir -p .agents/skills
         cp -R "$GITHUB_ACTION_PATH/../../../.agents/skills/." .agents/skills/
     - name: Configure Pi and run on the raw event
+      id: pi
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
@@ -61,6 +66,8 @@ runs:
         EVENT_FILE: ${{ inputs.event-file }}
         PI_CODING_AGENT_DIR: /tmp/pi
       run: |
+        session_dir=$(mktemp -d "$RUNNER_TEMP/agent-session.XXXXXX")
+        echo "session-dir=$session_dir" >> "$GITHUB_OUTPUT"
         mkdir -p "$PI_CODING_AGENT_DIR"
         node --input-type=module <<'JS'
         import { writeFileSync } from 'node:fs';
@@ -76,12 +83,44 @@ runs:
         git config --global user.email 'foundry@example.test'
         export FORGEJO_TOKEN="$FOUNDRY_TOKEN" GITHUB_TOKEN="$FOUNDRY_TOKEN"
         set -o pipefail
-        started=$(date +%s%3N)
         pi_exit=0
         event="$GITHUB_EVENT_PATH"
         if [ -n "$EVENT_FILE" ]; then event="$EVENT_FILE"; fi
         timeout --signal=TERM --kill-after=10s 240s /app/node_modules/.bin/pi \
           --offline --approve --mode json --provider foundry --model "$MODEL" \
-          --thinking "$THINKING" < "$event" | node /app/scripts/transcripts.mjs || pi_exit=$?
-        echo "PI_CLI_RESULT $pi_exit $(( $(date +%s%3N) - started ))"
+          --session "$session_dir/agent-session.jsonl" --thinking "$THINKING" \
+          < "$event" | jq --unbuffered -r '
+            select(.type == "message_end") | .message |
+            "[\(.toolName // .role)]",
+            (.content | if type == "string" then . else .[] |
+              if .type == "text" then .text
+              elif .type == "thinking" then "[thinking]\n\(.thinking)"
+              elif .type == "toolCall" then "[tool: \(.name)]\n\(.arguments | tojson)"
+              else empty end
+            end)
+          ' || pi_exit=$?
+        # Pi JSON mode can exit zero after a provider error; check the saved final response.
+        jq -se '
+          [.[] | select(.type == "message" and .message.role == "assistant")]
+          | last | . != null and (.message.stopReason != "error"
+            and .message.stopReason != "aborted" and .message.stopReason != "length")
+        ' "$session_dir/agent-session.jsonl" > /dev/null || pi_exit=1
         exit "$pi_exit"
+    - name: Export agent session HTML
+      if: ${{ always() && steps.pi.outputs.session-dir != '' }}
+      shell: bash
+      env:
+        SESSION_DIR: ${{ steps.pi.outputs.session-dir }}
+      run: |
+        if [ -f "$SESSION_DIR/agent-session.jsonl" ]; then
+          /app/node_modules/.bin/pi --offline --export \
+            "$SESSION_DIR/agent-session.jsonl" "$SESSION_DIR/agent-session.html"
+        fi
+    - name: Upload agent session
+      if: ${{ always() && steps.pi.outputs.session-dir != '' }}
+      uses: https://data.forgejo.org/actions/upload-artifact@v3
+      with:
+        name: agent-session
+        path: ${{ steps.pi.outputs.session-dir }}
+        retention-days: ${{ inputs.retention-days }}
+        if-no-files-found: warn

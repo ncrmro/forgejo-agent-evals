@@ -5,6 +5,7 @@ import { parseTranscript } from "@vercel/agent-eval";
 import {
   encodeTranscriptEvent,
   transcriptFromLogs,
+  transcriptFromSession,
 } from "../scripts/transcripts.mjs";
 test("native Pi messages survive chunking, timestamps without altering text", () => {
   const events = [
@@ -88,56 +89,31 @@ test("missing chunks become an explicit partial recovery rather than a fabricate
   assert.match(raw, /Partial historical recovery/);
 });
 
-test("CLI transport preserves multiline and Unicode text through the upstream parser", async () => {
-  const { spawnSync } = await import("node:child_process");
-  const event = {
-    type: "message_end",
-    message: {
-      role: "user",
-      content: "raw\nJSON \u2028 separator " + "x".repeat(16000),
-    },
-  };
-  const result = spawnSync(process.execPath, ["scripts/transcripts.mjs"], {
-    input: JSON.stringify(event) + "\n",
-    encoding: "utf8",
-  });
-  assert.equal(result.status, 0);
-  assert.deepEqual(JSON.parse(transcriptFromLogs(result.stdout)), event);
-  assert.ok(
-    parseTranscript(transcriptFromLogs(result.stdout), "pi-coding-agent").events
-      .length,
-  );
-});
-test("CLI transport marks provider errors and empty output as failures", async () => {
-  const { spawnSync } = await import("node:child_process");
-  const event = {
-    type: "message_end",
-    message: {
-      role: "assistant",
-      content: [],
-      stopReason: "error",
-      errorMessage: "provider failed",
-    },
-  };
-  for (const input of ["", JSON.stringify(event) + "\n"]) {
-    const result = spawnSync(process.execPath, ["scripts/transcripts.mjs"], {
-      input,
-      encoding: "utf8",
-    });
-    assert.equal(result.status, 1);
-  }
+test("native session messages render through Vercel without altering their content", () => {
+  const messages = [
+    { role: "user", content: "raw event\nwith Unicode \u2028" },
+    { role: "assistant", content: [
+      { type: "thinking", thinking: "Inspect the issue." },
+      { type: "toolCall", id: "a", name: "read", arguments: { path: "SKILL.md" } },
+    ] },
+    { role: "toolResult", toolCallId: "a", toolName: "read", content: [{ type: "text", text: "instructions" }] },
+    { role: "assistant", content: [{ type: "text", text: "Done." }], stopReason: "stop" },
+  ];
+  const session = [
+    { type: "session", version: 3 },
+    { type: "model_change", modelId: "test" },
+    ...messages.map((message) => ({ type: "message", message })),
+  ].map(JSON.stringify).join("\n");
+  const raw = transcriptFromSession(session);
+  assert.deepEqual(raw.split("\n").map((line) => JSON.parse(line).message), messages);
+  const parsed = parseTranscript(raw, "pi-coding-agent");
+  assert.equal(parsed.parseSuccess, true);
+  assert.equal(parsed.summary.totalToolCalls, 1);
+  assert.ok(parsed.events.some((event) => event.type === "thinking"));
 });
 
-test("a recovered CLI provider retry is graded by its final response", async () => {
-  const { spawnSync } = await import("node:child_process");
-  const events = ["error", "stop"].map((stopReason) => ({
-    type: "message_end",
-    message: { role: "assistant", content: [], stopReason },
-  }));
-  const result = spawnSync(process.execPath, ["scripts/transcripts.mjs"], {
-    input: events.map((e) => JSON.stringify(e)).join("\n"),
-    encoding: "utf8",
-  });
-  assert.equal(result.status, 0);
-  assert.equal(transcriptFromLogs(result.stdout).split("\n").length, 2);
+test("missing or malformed sessions fail explicitly", () => {
+  assert.throws(() => transcriptFromSession(""), /no messages/);
+  assert.throws(() => transcriptFromSession('{"type":"session"}'), /no messages/);
+  assert.throws(() => transcriptFromSession('{"type":'), SyntaxError);
 });
