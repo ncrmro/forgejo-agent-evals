@@ -126,8 +126,6 @@ export function experiment(
         await putAgentFile(".forgejo/actions/pi-agent/action.yaml");
         for (const name of Object.values(skills))
           await putAgentFile(`.agents/skills/${name}/SKILL.md`);
-        const agentBranch = await api(agentRp + "/branches/main");
-        const agentCommit = agentBranch.commit.id as string;
         await put("index.html", d.source);
         await put(
           "AGENTS.md",
@@ -220,7 +218,7 @@ export function experiment(
         for (const [name, value] of Object.entries({
           MODEL: model,
           AGENT_REPO: `${env.FORGEJO_ORG}/${agentLibrary}`,
-          AGENT_REF: agentCommit,
+          AGENT_REF: "main",
           MODEL_API:
             env[prefix + "_API"] ||
             (prefix.startsWith("OPENAI")

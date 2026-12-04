@@ -30,7 +30,7 @@ jobs:
       FORGEJO_URL: __FORGEJO_URL__
       REPO: ${{ github.repository }}
       AGENT_REPO: ${{ vars.AGENT_REPO }}
-      AGENT_REF: ${{ vars.AGENT_REF }}
+      AGENT_REF: ${{ vars.AGENT_REF || 'main' }}
       CHECKOUT_TOKEN: ${{ secrets.FOUNDRY_TOKEN }}
       FOUNDRY_TOKEN: ${{ (github.event_name == 'pull_request_target' || github.event.inputs.operation == 'review') && secrets.FOUNDRY_REVIEW_TOKEN || secrets.FOUNDRY_TOKEN }}
     defaults:

@@ -8,7 +8,9 @@ Fresh Luna triage passed 1/1 in 25.9 seconds. Forgejo 17.0.2 workflow ID 461 upl
 
 A Chromium check navigated from the experiment's run card to the transcript, expanded a tool call, and rendered the downloaded HTML report. Both displayed the actual session, with no client-side errors. The transcript contained 13 events and four tool calls. Five parser/recovery tests, TypeScript checking, and YAML/shell validation passed. No viewer code or browser dependencies were added.
 
-- [Fresh Luna transcript](http://ncrmro-workstation:16501/transcript/triage-luna/2026-12-04T22-09-37.428Z/triage-issue-bug/run-1)
+Consumers now follow `main` by default. Eight existing shared-action consumers were updated and their seeded libraries refreshed. A subsequent Luna triage run passed 1/1 in 23.0 seconds using `main`; agent-eval housekeeping replaced the earlier duplicate UI result. Its native Forgejo workflow and artifact remain available below.
+
+- [Latest Luna transcript](http://ncrmro-workstation:16501/transcript/triage-luna/2026-12-04T22-27-17.505Z/triage-issue-bug/run-1)
 - [Forgejo workflow and artifact](http://ncrmro-workstation:16500/foundry-evals/eval-b0ab08ef-6fd8-473e-ad1d-b81c7f540610/actions)
 
 ## Historical log recovery — 2026-12-02
